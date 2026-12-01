@@ -1,5 +1,7 @@
 import { redirect } from "next/navigation";
 import { revalidatePath } from "next/cache";
+import Link from "next/link";
+import { AppHeader } from "@/components/app-header";
 import { createClient } from "@/lib/supabase/server";
 
 type Membership = {
@@ -8,13 +10,13 @@ type Membership = {
 };
 
 const MODULES = [
-  { name: "Patients", note: "Registry, search, CSV import", status: "Next" },
-  { name: "Appointments", note: "Day calendar, queue, reminders", status: "Next" },
-  { name: "Visits & Rx", note: "Notes and prescription PDF", status: "Planned" },
-  { name: "Billing", note: "Invoices, payments, dues", status: "Planned" },
-  { name: "Reports", note: "Daily collections, pending dues", status: "Planned" },
-  { name: "Settings", note: "Clinic profile, staff, tax", status: "Planned" },
-];
+  { name: "Patients", note: "Registry, search, CSV import", status: "Ready", href: "/patients" },
+  { name: "Appointments", note: "Day calendar, queue, reminders", status: "Ready", href: "/appointments" },
+  { name: "Visits & Rx", note: "Notes and prescription PDF", status: "Planned", href: null },
+  { name: "Billing", note: "Invoices, payments, dues", status: "Ready", href: "/billing" },
+  { name: "Reports", note: "Daily collections, pending dues", status: "Planned", href: null },
+  { name: "Settings", note: "Clinic profile, staff, tax", status: "Planned", href: null },
+] as const;
 
 export default async function DashboardPage() {
   const supabase = await createClient();
@@ -45,38 +47,11 @@ export default async function DashboardPage() {
     revalidatePath("/dashboard");
   }
 
-  async function signOut() {
-    "use server";
-    const supabase = await createClient();
-    await supabase.auth.signOut();
-    redirect("/login");
-  }
+  const clinicName = membership?.clinics?.name ?? "No clinic yet";
 
   return (
     <div className="min-h-dvh">
-      <header className="border-b border-slate-200 bg-white">
-        <div className="mx-auto flex max-w-5xl items-center justify-between px-6 py-4">
-          <div className="flex items-center gap-3">
-            <div className="grid size-9 place-items-center rounded-xl bg-teal-700 text-sm font-bold text-white">
-              C
-            </div>
-            <div>
-              <p className="text-sm font-semibold leading-tight">ClinicDesk</p>
-              <p className="text-xs text-slate-500">
-                {membership?.clinics?.name ?? "No clinic yet"}
-              </p>
-            </div>
-          </div>
-          <form action={signOut}>
-            <button
-              type="submit"
-              className="rounded-lg border border-slate-300 px-3 py-1.5 text-sm font-medium text-slate-700 transition hover:bg-slate-50"
-            >
-              Sign out
-            </button>
-          </form>
-        </div>
-      </header>
+      <AppHeader clinicName={clinicName} active="/dashboard" />
 
       <main className="mx-auto max-w-5xl px-6 py-10">
         {!membership ? (
@@ -126,26 +101,41 @@ export default async function DashboardPage() {
             </div>
 
             <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-              {MODULES.map((m) => (
-                <div
-                  key={m.name}
-                  className="rounded-xl border border-slate-200 bg-white p-5"
-                >
-                  <div className="flex items-center justify-between">
-                    <p className="font-medium">{m.name}</p>
-                    <span
-                      className={`rounded-full px-2 py-0.5 text-xs font-medium ${
-                        m.status === "Next"
-                          ? "bg-teal-50 text-teal-800"
-                          : "bg-slate-100 text-slate-500"
-                      }`}
-                    >
-                      {m.status}
-                    </span>
+              {MODULES.map((m) => {
+                const body = (
+                  <>
+                    <div className="flex items-center justify-between">
+                      <p className="font-medium">{m.name}</p>
+                      <span
+                        className={`rounded-full px-2 py-0.5 text-xs font-medium ${
+                          m.status === "Ready"
+                            ? "bg-teal-50 text-teal-800"
+                            : "bg-slate-100 text-slate-500"
+                        }`}
+                      >
+                        {m.status}
+                      </span>
+                    </div>
+                    <p className="mt-1 text-sm text-slate-500">{m.note}</p>
+                  </>
+                );
+                return m.href ? (
+                  <Link
+                    key={m.name}
+                    href={m.href}
+                    className="rounded-xl border border-slate-200 bg-white p-5 transition hover:border-teal-600 hover:shadow-sm"
+                  >
+                    {body}
+                  </Link>
+                ) : (
+                  <div
+                    key={m.name}
+                    className="rounded-xl border border-slate-200 bg-white p-5"
+                  >
+                    {body}
                   </div>
-                  <p className="mt-1 text-sm text-slate-500">{m.note}</p>
-                </div>
-              ))}
+                );
+              })}
             </div>
           </>
         )}
