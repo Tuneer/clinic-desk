@@ -5,6 +5,7 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 import 'auth/login_page.dart';
 import 'config.dart';
 import 'home/home_page.dart';
+import 'patients/patients_page.dart';
 import 'setup/setup_page.dart';
 import 'theme.dart';
 
@@ -30,6 +31,7 @@ class _ClinicDeskAppState extends State<ClinicDeskApp> {
     },
     routes: [
       GoRoute(path: '/', builder: (_, _) => const HomePage()),
+      GoRoute(path: '/patients', builder: (_, _) => const PatientsPage()),
       GoRoute(path: '/login', builder: (_, _) => const LoginPage()),
       GoRoute(path: '/setup', builder: (_, _) => const SetupPage()),
     ],

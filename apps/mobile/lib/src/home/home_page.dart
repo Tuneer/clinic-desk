@@ -212,6 +212,7 @@ class _HomePageState extends State<HomePage> {
                         label: Text(m.status),
                         visualDensity: VisualDensity.compact,
                       ),
+                      onTap: m.route == null ? null : () => context.push(m.route!),
                     ),
                   ),
                 ),
@@ -225,17 +226,19 @@ class _HomePageState extends State<HomePage> {
 }
 
 class _Module {
-  const _Module(this.name, this.note, this.status, this.icon);
+  const _Module(this.name, this.note, this.status, this.icon, {this.route});
 
   final String name;
   final String note;
   final String status;
   final IconData icon;
+  final String? route;
 }
 
 const _modules = [
-  _Module('Patients', 'Registry, search, CSV import', 'Next',
-      Icons.people_alt_outlined),
+  _Module('Patients', 'Registry, search, CSV import', 'Ready',
+      Icons.people_alt_outlined,
+      route: '/patients'),
   _Module('Appointments', 'Day queue, reminders', 'Next',
       Icons.calendar_month_outlined),
   _Module('Visits & Rx', 'Notes and prescription PDF', 'Planned',
