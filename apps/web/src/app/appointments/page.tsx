@@ -1,7 +1,8 @@
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import type { Metadata } from "next";
-import { AppHeader } from "@/components/app-header";
+import { AppShell, PageHeader } from "@/components/app-shell";
+import { IconChevronLeft, IconChevronRight, IconPlus } from "@/components/icons";
 import { requireClinic } from "@/lib/clinic";
 
 export const metadata: Metadata = { title: "Appointments — ClinicDesk" };
@@ -21,8 +22,8 @@ function dayRange(day: string) {
 }
 
 const STATUS_STYLES: Record<string, string> = {
-  booked: "bg-sky-50 text-sky-800",
-  confirmed: "bg-teal-50 text-teal-800",
+  booked: "bg-sky-50 text-sky-700",
+  confirmed: "bg-brand-50 text-brand-800",
   checked_in: "bg-amber-50 text-amber-800",
   completed: "bg-slate-100 text-slate-600",
   cancelled: "bg-red-50 text-red-700",
@@ -76,9 +77,7 @@ async function bookAppointment(formData: FormData) {
     const bEnd = bStart + duration * 60_000;
     return aStart < bEnd && bStart < aEnd;
   });
-  if (clash) {
-    redirect(`/appointments?d=${day}&error=slot`);
-  }
+  if (clash) redirect(`/appointments?d=${day}&error=slot`);
 
   const { error } = await supabase.from("appointments").insert({
     clinic_id: membership.clinic_id,
@@ -120,7 +119,7 @@ export default async function AppointmentsPage({
 }) {
   const params = await searchParams;
   const day = /^\d{4}-\d{2}-\d{2}$/.test(params.d ?? "") ? params.d! : istToday();
-  const { supabase, membership } = await requireClinic();
+  const { supabase, user, membership } = await requireClinic();
   const clinicName = membership.clinics?.name ?? "Clinic";
 
   const { start, end } = dayRange(day);
@@ -167,191 +166,205 @@ export default async function AppointmentsPage({
     );
   const prev = istDay(-DAY_MS);
   const next = istDay(DAY_MS);
+  const isToday = day === istToday();
 
   const pending = appointments.filter((a) =>
     ["booked", "confirmed", "checked_in"].includes(a.status),
   ).length;
 
   return (
-    <div className="min-h-dvh">
-      <AppHeader clinicName={clinicName} active="/appointments" />
-      <main className="mx-auto max-w-5xl px-6 py-8">
-        <div className="mb-6 flex flex-wrap items-center justify-between gap-4">
-          <div>
-            <h1 className="text-2xl font-semibold tracking-tight">Appointments</h1>
-            <p className="mt-1 text-sm text-slate-500">
-              {dayFmt.format(start)} · {appointments.length} booked · {pending} pending
-            </p>
-          </div>
-          <div className="flex items-center gap-2">
-            <a
-              href={`/appointments?d=${prev}`}
-              className="rounded-lg border border-slate-300 px-3 py-2 text-sm font-medium text-slate-700 hover:bg-slate-50"
-            >
-              ← Prev
-            </a>
+    <AppShell
+      clinicName={clinicName}
+      userEmail={user.email ?? ""}
+      role={membership.role}
+      active="/appointments"
+    >
+      <PageHeader
+        eyebrow="Front desk"
+        title="Appointments"
+        subtitle={`${dayFmt.format(start)} · ${appointments.length} booked · ${pending} pending`}
+        actions={
+          <>
+            <form action="/appointments" className="flex items-center gap-1">
+              <input type="hidden" name="d" value={prev} />
+              <button
+                type="submit"
+                title="Previous day"
+                className="grid size-9 place-items-center rounded-l-xl border border-slate-300 bg-white text-slate-500 transition hover:bg-slate-50"
+              >
+                <IconChevronLeft />
+              </button>
+            </form>
             <form action="/appointments">
               <input
                 type="date"
                 name="d"
                 defaultValue={day}
-                className="rounded-lg border border-slate-300 px-3 py-1.5 text-sm"
+                className="input w-[150px] py-2"
               />
+            </form>
+            <form action="/appointments" className="flex items-center">
+              <input type="hidden" name="d" value={next} />
               <button
                 type="submit"
-                className="ml-2 rounded-lg border border-slate-300 px-3 py-2 text-sm font-medium text-slate-700 hover:bg-slate-50"
+                title="Next day"
+                className="grid size-9 place-items-center rounded-xl border border-slate-300 bg-white text-slate-500 transition hover:bg-slate-50"
               >
-                Go
+                <IconChevronRight />
               </button>
             </form>
-            <a
-              href={`/appointments?d=${next}`}
-              className="rounded-lg border border-slate-300 px-3 py-2 text-sm font-medium text-slate-700 hover:bg-slate-50"
-            >
-              Next →
-            </a>
-            <a
-              href="/appointments"
-              className="rounded-lg bg-slate-900 px-3 py-2 text-sm font-medium text-white hover:bg-slate-800"
-            >
-              Today
-            </a>
-          </div>
-        </div>
+            {!isToday ? (
+              <a href="/appointments" className="btn-secondary">
+                Today
+              </a>
+            ) : null}
+          </>
+        }
+      />
 
-        {params.error ? (
-          <p className="mb-4 rounded-lg border border-red-200 bg-red-50 px-4 py-2.5 text-sm text-red-700">
-            {params.error === "slot"
-              ? "That slot overlaps an existing appointment."
-              : params.error === "missing"
-                ? "Pick a patient, date and time."
-                : "Could not save the appointment. Try again."}
-          </p>
-        ) : null}
+      {params.error ? (
+        <p className="mb-4 rounded-xl border border-red-200 bg-red-50 px-4 py-2.5 text-sm text-red-700">
+          {params.error === "slot"
+            ? "That slot overlaps an existing appointment."
+            : params.error === "missing"
+              ? "Pick a patient, date and time."
+              : "Could not save the appointment. Try again."}
+        </p>
+      ) : null}
 
-        <div className="grid gap-6 lg:grid-cols-3">
-          <section className="lg:col-span-2">
-            <div className="overflow-hidden rounded-xl border border-slate-200 bg-white">
-              {appointments.length === 0 ? (
-                <p className="p-8 text-center text-sm text-slate-500">
-                  Nothing booked for this day.
-                </p>
-              ) : (
-                <ul className="divide-y divide-slate-100">
-                  {appointments.map((a) => (
-                    <li key={a.id} className="flex items-start gap-4 px-4 py-3.5">
-                      <div className="w-20 shrink-0">
-                        <p className="text-sm font-semibold">
-                          {timeFmt.format(new Date(a.scheduled_at))}
-                        </p>
-                        <p className="text-xs text-slate-500">{a.duration_minutes} min</p>
-                      </div>
-                      <div className="min-w-0 flex-1">
-                        <p className="truncate text-sm font-medium">
-                          {a.patients?.full_name ?? "Unknown patient"}
-                        </p>
-                        <p className="truncate text-xs text-slate-500">
-                          {a.patients?.phone}
-                          {a.reason ? ` · ${a.reason}` : ""}
-                        </p>
-                        <span
-                          className={`mt-1.5 inline-block rounded-full px-2 py-0.5 text-xs font-medium ${
-                            STATUS_STYLES[a.status] ?? "bg-slate-100 text-slate-600"
-                          }`}
-                        >
-                          {a.status.replace("_", " ")}
-                        </span>
-                      </div>
-                      <div className="flex shrink-0 flex-wrap justify-end gap-1.5">
-                        {a.status === "booked" ? (
-                          <StatusButton id={a.id} day={day} status="confirmed" label="Confirm" />
-                        ) : null}
-                        {["booked", "confirmed"].includes(a.status) ? (
-                          <StatusButton id={a.id} day={day} status="checked_in" label="Check in" />
-                        ) : null}
-                        {a.status === "checked_in" ? (
-                          <StatusButton id={a.id} day={day} status="completed" label="Complete" />
-                        ) : null}
-                        {["booked", "confirmed", "checked_in"].includes(a.status) ? (
-                          <StatusButton id={a.id} day={day} status="cancelled" label="Cancel" />
-                        ) : null}
-                      </div>
-                    </li>
-                  ))}
-                </ul>
-              )}
+      <div className="grid items-start gap-6 lg:grid-cols-5">
+        <section className="card overflow-hidden lg:col-span-3">
+          {appointments.length === 0 ? (
+            <div className="px-6 py-16 text-center">
+              <p className="text-sm font-medium text-slate-700">
+                Nothing booked for this day
+              </p>
+              <p className="mt-1 text-sm text-slate-500">
+                Use the booking panel to add the first appointment.
+              </p>
             </div>
-          </section>
-
-          <section>
-            <div className="rounded-xl border border-slate-200 bg-white p-5">
-              <h2 className="font-semibold">Book appointment</h2>
-              {patients.length === 0 ? (
-                <p className="mt-3 text-sm text-slate-500">
-                  Add a patient first, then book here.
-                </p>
-              ) : (
-                <form action={bookAppointment} className="mt-4 space-y-3">
-                  <input type="hidden" name="day" value={day} />
-                  <label className="block">
-                    <span className="mb-1 block text-sm font-medium text-slate-700">
-                      Patient <span className="text-red-500">*</span>
-                    </span>
-                    <select name="patient_id" required className={inputCls} defaultValue="">
-                      <option value="" disabled>
-                        Select patient
-                      </option>
-                      {patients.map((p) => (
-                        <option key={p.id} value={p.id}>
-                          {p.full_name} · {p.phone}
-                        </option>
-                      ))}
-                    </select>
-                  </label>
-                  <div className="grid grid-cols-2 gap-3">
-                    <label className="block">
-                      <span className="mb-1 block text-sm font-medium text-slate-700">
-                        Time <span className="text-red-500">*</span>
-                      </span>
-                      <input type="time" name="time" required className={inputCls} />
-                    </label>
-                    <label className="block">
-                      <span className="mb-1 block text-sm font-medium text-slate-700">
-                        Duration
-                      </span>
-                      <select name="duration" defaultValue="15" className={inputCls}>
-                        {[10, 15, 20, 30, 45, 60].map((m) => (
-                          <option key={m} value={m}>
-                            {m} min
-                          </option>
-                        ))}
-                      </select>
-                    </label>
+          ) : (
+            <ul className="divide-y divide-slate-100">
+              {appointments.map((a) => (
+                <li key={a.id} className="flex items-start gap-4 px-5 py-4">
+                  <div className="w-[74px] shrink-0">
+                    <p className="text-sm font-semibold tabular-nums">
+                      {timeFmt.format(new Date(a.scheduled_at))}
+                    </p>
+                    <p className="text-[11px] text-slate-400">
+                      {a.duration_minutes} min
+                    </p>
                   </div>
-                  <label className="block">
-                    <span className="mb-1 block text-sm font-medium text-slate-700">
-                      Reason
+                  <div className="min-w-0 flex-1">
+                    <p className="truncate text-sm font-medium">
+                      {a.patients?.full_name ?? "Unknown patient"}
+                    </p>
+                    <p className="truncate text-xs text-slate-500">
+                      {a.patients?.phone}
+                      {a.reason ? ` · ${a.reason}` : ""}
+                    </p>
+                  </div>
+                  <div className="flex shrink-0 flex-col items-end gap-1.5">
+                    <span
+                      className={`chip capitalize ${
+                        STATUS_STYLES[a.status] ?? "bg-slate-100 text-slate-600"
+                      }`}
+                    >
+                      {a.status.replace("_", " ")}
                     </span>
-                    <input name="reason" placeholder="Follow-up, fever…" className={inputCls} />
-                  </label>
-                  <button
-                    type="submit"
-                    className="w-full rounded-lg bg-teal-700 px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-teal-800"
-                  >
-                    Book
-                  </button>
-                </form>
-              )}
+                    <div className="flex gap-1">
+                      {a.status === "booked" ? (
+                        <StatusButton id={a.id} day={day} status="confirmed" label="Confirm" />
+                      ) : null}
+                      {["booked", "confirmed"].includes(a.status) ? (
+                        <StatusButton id={a.id} day={day} status="checked_in" label="Check in" />
+                      ) : null}
+                      {a.status === "checked_in" ? (
+                        <StatusButton id={a.id} day={day} status="completed" label="Done" />
+                      ) : null}
+                      {["booked", "confirmed", "checked_in"].includes(a.status) ? (
+                        <StatusButton id={a.id} day={day} status="cancelled" label="Cancel" />
+                      ) : null}
+                    </div>
+                  </div>
+                </li>
+              ))}
+            </ul>
+          )}
+        </section>
+
+        <section className="card p-5 lg:sticky lg:top-6 lg:col-span-2">
+          <div className="mb-4 flex items-center gap-2">
+            <span className="grid size-8 place-items-center rounded-lg bg-brand-50 text-brand-700">
+              <IconPlus className="size-4" />
+            </span>
+            <div>
+              <h2 className="text-sm font-semibold">Book appointment</h2>
+              <p className="text-xs text-slate-500">For {dayFmt.format(start)}</p>
             </div>
-          </section>
-        </div>
-      </main>
-    </div>
+          </div>
+
+          {patients.length === 0 ? (
+            <p className="text-sm text-slate-500">
+              Add a patient first, then book here.{" "}
+              <a href="/patients/new" className="font-medium text-brand-700 hover:underline">
+                Add patient
+              </a>
+            </p>
+          ) : (
+            <form action={bookAppointment} className="space-y-3.5">
+              <input type="hidden" name="day" value={day} />
+              <label className="block">
+                <span className="label">
+                  Patient <span className="text-red-500">*</span>
+                </span>
+                <select name="patient_id" required className="input" defaultValue="">
+                  <option value="" disabled>
+                    Select patient
+                  </option>
+                  {patients.map((p) => (
+                    <option key={p.id} value={p.id}>
+                      {p.full_name} · {p.phone}
+                    </option>
+                  ))}
+                </select>
+              </label>
+              <div className="grid grid-cols-2 gap-3">
+                <label className="block">
+                  <span className="label">
+                    Time <span className="text-red-500">*</span>
+                  </span>
+                  <input type="time" name="time" required className="input" />
+                </label>
+                <label className="block">
+                  <span className="label">Duration</span>
+                  <select name="duration" defaultValue="15" className="input">
+                    {[10, 15, 20, 30, 45, 60].map((m) => (
+                      <option key={m} value={m}>
+                        {m} min
+                      </option>
+                    ))}
+                  </select>
+                </label>
+              </div>
+              <label className="block">
+                <span className="label">Reason</span>
+                <input
+                  name="reason"
+                  placeholder="Follow-up, fever…"
+                  className="input"
+                />
+              </label>
+              <button type="submit" className="btn-primary w-full">
+                Book appointment
+              </button>
+            </form>
+          )}
+        </section>
+      </div>
+    </AppShell>
   );
 }
-
-const inputCls =
-  "w-full rounded-lg border border-slate-300 px-3 py-2 text-sm outline-none focus:border-teal-600 focus:ring-2 focus:ring-teal-600/20";
 
 function StatusButton({
   id,
@@ -371,7 +384,7 @@ function StatusButton({
       <input type="hidden" name="status" value={status} />
       <button
         type="submit"
-        className="rounded-md border border-slate-300 px-2 py-1 text-xs font-medium text-slate-700 transition hover:bg-slate-50"
+        className="rounded-lg border border-slate-200 bg-white px-2 py-1 text-[11px] font-medium text-slate-600 transition hover:border-slate-300 hover:bg-slate-50 hover:text-slate-900"
       >
         {label}
       </button>

@@ -1,22 +1,39 @@
+import Link from "next/link";
 import { redirect } from "next/navigation";
 import { revalidatePath } from "next/cache";
-import Link from "next/link";
-import { AppHeader } from "@/components/app-header";
+import { AppShell, PageHeader } from "@/components/app-shell";
+import {
+  IconCalendar,
+  IconChevronRight,
+  IconPlus,
+  IconReceipt,
+  IconUsers,
+} from "@/components/icons";
 import { createClient } from "@/lib/supabase/server";
 
 type Membership = {
+  clinic_id: string;
   role: "owner" | "doctor" | "receptionist";
   clinics: { name: string } | null;
 };
 
-const MODULES = [
-  { name: "Patients", note: "Registry, search, CSV import", status: "Ready", href: "/patients" },
-  { name: "Appointments", note: "Day calendar, queue, reminders", status: "Ready", href: "/appointments" },
-  { name: "Visits & Rx", note: "Notes and prescription PDF", status: "Planned", href: null },
-  { name: "Billing", note: "Invoices, payments, dues", status: "Ready", href: "/billing" },
-  { name: "Reports", note: "Daily collections, pending dues", status: "Planned", href: null },
-  { name: "Settings", note: "Clinic profile, staff, tax", status: "Planned", href: null },
-] as const;
+const DAY_MS = 24 * 60 * 60 * 1000;
+const IST_OFFSET = "+05:30";
+const inr = (v: number) =>
+  new Intl.NumberFormat("en-IN", {
+    style: "currency",
+    currency: "INR",
+    maximumFractionDigits: 0,
+  }).format(v);
+
+const STATUS_DOT: Record<string, string> = {
+  booked: "bg-sky-400",
+  confirmed: "bg-brand-500",
+  checked_in: "bg-amber-400",
+  completed: "bg-slate-300",
+  cancelled: "bg-red-400",
+  no_show: "bg-red-400",
+};
 
 export default async function DashboardPage() {
   const supabase = await createClient();
@@ -28,7 +45,7 @@ export default async function DashboardPage() {
 
   const { data } = await supabase
     .from("clinic_members")
-    .select("role, clinics(name)")
+    .select("clinic_id, role, clinics(name)")
     .eq("user_id", user.id)
     .eq("is_active", true)
     .maybeSingle();
@@ -47,99 +64,298 @@ export default async function DashboardPage() {
     revalidatePath("/dashboard");
   }
 
-  const clinicName = membership?.clinics?.name ?? "No clinic yet";
+  const clinicName = membership?.clinics?.name ?? "Your clinic";
 
-  return (
-    <div className="min-h-dvh">
-      <AppHeader clinicName={clinicName} active="/dashboard" />
-
-      <main className="mx-auto max-w-5xl px-6 py-10">
-        {!membership ? (
-          <div className="mx-auto max-w-md rounded-2xl border border-slate-200 bg-white p-8 shadow-sm">
-            <h1 className="text-lg font-semibold">Create your clinic</h1>
+  if (!membership) {
+    return (
+      <main className="grid min-h-dvh place-items-center px-4">
+        <div className="w-full max-w-md">
+          <div className="mb-6 text-center">
+            <div className="mx-auto mb-4 grid size-12 place-items-center rounded-2xl bg-gradient-to-br from-brand-600 to-emerald-500 text-lg font-bold text-white shadow-lg shadow-brand-600/20">
+              C
+            </div>
+            <h1 className="text-2xl font-semibold tracking-tight">
+              Set up your clinic
+            </h1>
             <p className="mt-1 text-sm text-slate-500">
-              This becomes your workspace. You can invite staff after this
-              step.
+              Signed in as {user.email}
             </p>
-            <form action={createClinic} className="mt-5 space-y-4">
+          </div>
+          <div className="card p-6">
+            <form action={createClinic} className="space-y-4">
               <label className="block">
-                <span className="mb-1.5 block text-sm font-medium text-slate-700">
-                  Clinic name
-                </span>
+                <span className="label">Clinic name</span>
                 <input
                   name="name"
                   required
                   minLength={2}
                   placeholder="Asha Family Clinic"
-                  className="w-full rounded-lg border border-slate-300 px-3 py-2.5 text-sm outline-none focus:border-teal-600 focus:ring-2 focus:ring-teal-600/20"
+                  className="input"
                 />
               </label>
-              <button
-                type="submit"
-                className="w-full rounded-lg bg-teal-700 px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-teal-800"
-              >
+              <button type="submit" className="btn-primary w-full">
                 Create clinic
               </button>
             </form>
           </div>
-        ) : (
-          <>
-            <div className="mb-8">
-              <p className="text-sm font-medium text-teal-700">
-                {membership.role === "owner"
-                  ? "Owner workspace"
-                  : membership.role === "doctor"
-                    ? "Doctor workspace"
-                    : "Reception workspace"}
-              </p>
-              <h1 className="mt-1 text-2xl font-semibold tracking-tight">
-                {membership.clinics?.name ?? "Clinic"} dashboard
-              </h1>
-              <p className="mt-1 text-sm text-slate-500">
-                Signed in as {user.email}. Modules activate as we build them.
-              </p>
-            </div>
-
-            <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-              {MODULES.map((m) => {
-                const body = (
-                  <>
-                    <div className="flex items-center justify-between">
-                      <p className="font-medium">{m.name}</p>
-                      <span
-                        className={`rounded-full px-2 py-0.5 text-xs font-medium ${
-                          m.status === "Ready"
-                            ? "bg-teal-50 text-teal-800"
-                            : "bg-slate-100 text-slate-500"
-                        }`}
-                      >
-                        {m.status}
-                      </span>
-                    </div>
-                    <p className="mt-1 text-sm text-slate-500">{m.note}</p>
-                  </>
-                );
-                return m.href ? (
-                  <Link
-                    key={m.name}
-                    href={m.href}
-                    className="rounded-xl border border-slate-200 bg-white p-5 transition hover:border-teal-600 hover:shadow-sm"
-                  >
-                    {body}
-                  </Link>
-                ) : (
-                  <div
-                    key={m.name}
-                    className="rounded-xl border border-slate-200 bg-white p-5"
-                  >
-                    {body}
-                  </div>
-                );
-              })}
-            </div>
-          </>
-        )}
+        </div>
       </main>
+    );
+  }
+
+  const today = new Intl.DateTimeFormat("en-CA", {
+    timeZone: "Asia/Kolkata",
+  }).format(new Date());
+  const dayStart = new Date(`${today}T00:00:00${IST_OFFSET}`);
+  const dayEnd = new Date(dayStart.getTime() + DAY_MS);
+
+  const [{ count: patientCount }, { data: appts }, { data: pays }, { data: open }] =
+    await Promise.all([
+      supabase
+        .from("patients")
+        .select("id", { count: "exact", head: true })
+        .eq("clinic_id", membership.clinic_id)
+        .is("archived_at", null),
+      supabase
+        .from("appointments")
+        .select("id, scheduled_at, status, reason, patients(full_name)")
+        .eq("clinic_id", membership.clinic_id)
+        .gte("scheduled_at", dayStart.toISOString())
+        .lt("scheduled_at", dayEnd.toISOString())
+        .order("scheduled_at"),
+      supabase
+        .from("payments")
+        .select("amount")
+        .eq("clinic_id", membership.clinic_id)
+        .gte("paid_at", dayStart.toISOString()),
+      supabase
+        .from("invoices")
+        .select("total, amount_paid")
+        .eq("clinic_id", membership.clinic_id)
+        .in("status", ["unpaid", "partial"]),
+    ]);
+
+  const appointments =
+    (appts as unknown as {
+      id: string;
+      scheduled_at: string;
+      status: string;
+      reason: string | null;
+      patients: { full_name: string } | null;
+    }[] | null) ?? [];
+  const collected = ((pays ?? []) as { amount: string }[]).reduce(
+    (s, p) => s + Number(p.amount),
+    0,
+  );
+  const outstanding = ((open ?? []) as { total: string; amount_paid: string }[]).reduce(
+    (s, i) => s + Number(i.total) - Number(i.amount_paid),
+    0,
+  );
+  const upcoming = appointments.filter((a) =>
+    ["booked", "confirmed", "checked_in"].includes(a.status),
+  );
+  const timeFmt = new Intl.DateTimeFormat("en-IN", {
+    hour: "2-digit",
+    minute: "2-digit",
+    hour12: true,
+    timeZone: "Asia/Kolkata",
+  });
+
+  return (
+    <AppShell
+      clinicName={clinicName}
+      userEmail={user.email ?? ""}
+      role={membership.role}
+      active="/dashboard"
+    >
+      <PageHeader
+        eyebrow={new Intl.DateTimeFormat("en-IN", {
+          weekday: "long",
+          day: "numeric",
+          month: "long",
+          timeZone: "Asia/Kolkata",
+        }).format(new Date())}
+        title={`Good day${membership.role === "doctor" ? ", Doctor" : ""}`}
+        subtitle="Here's how today is going at the clinic."
+        actions={
+          <>
+            <Link href="/patients/new" className="btn-secondary">
+              <IconPlus className="size-3.5" />
+              New patient
+            </Link>
+            <Link href="/appointments" className="btn-primary">
+              <IconCalendar className="size-3.5" />
+              Book appointment
+            </Link>
+          </>
+        }
+      />
+
+      <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+        <StatCard
+          label="Patients"
+          value={String(patientCount ?? 0)}
+          note="Registered"
+          icon={<IconUsers className="size-4" />}
+        />
+        <StatCard
+          label="Today"
+          value={String(appointments.length)}
+          note={`${upcoming.length} still pending`}
+          icon={<IconCalendar className="size-4" />}
+        />
+        <StatCard
+          label="Collected today"
+          value={inr(collected)}
+          note="Cash + UPI + card"
+          icon={<IconReceipt className="size-4" />}
+          accent
+        />
+        <StatCard
+          label="Outstanding"
+          value={inr(outstanding)}
+          note="Across unpaid invoices"
+          icon={<IconReceipt className="size-4" />}
+        />
+      </div>
+
+      <div className="mt-6 grid gap-6 lg:grid-cols-5">
+        <section className="card lg:col-span-3">
+          <div className="flex items-center justify-between border-b border-slate-100 px-5 py-4">
+            <div>
+              <h2 className="text-sm font-semibold">Today&apos;s schedule</h2>
+              <p className="text-xs text-slate-500">
+                {appointments.length} appointments
+              </p>
+            </div>
+            <Link
+              href="/appointments"
+              className="btn-ghost text-brand-700 hover:bg-brand-50"
+            >
+              Open day view <IconChevronRight className="size-3.5" />
+            </Link>
+          </div>
+          {appointments.length === 0 ? (
+            <div className="px-5 py-10 text-center">
+              <p className="text-sm text-slate-500">
+                No appointments yet for today.
+              </p>
+              <Link href="/appointments" className="btn-primary mt-4">
+                Book the first one
+              </Link>
+            </div>
+          ) : (
+            <ul className="divide-y divide-slate-100">
+              {appointments.slice(0, 6).map((a) => (
+                <li key={a.id} className="flex items-center gap-4 px-5 py-3">
+                  <div className="w-16 shrink-0 text-sm font-semibold tabular-nums">
+                    {timeFmt.format(new Date(a.scheduled_at))}
+                  </div>
+                  <span
+                    className={`size-2 shrink-0 rounded-full ${
+                      STATUS_DOT[a.status] ?? "bg-slate-300"
+                    }`}
+                  />
+                  <div className="min-w-0 flex-1">
+                    <p className="truncate text-sm font-medium">
+                      {a.patients?.full_name ?? "Patient"}
+                    </p>
+                    {a.reason ? (
+                      <p className="truncate text-xs text-slate-500">{a.reason}</p>
+                    ) : null}
+                  </div>
+                  <span className="chip bg-slate-100 text-slate-600 capitalize">
+                    {a.status.replace("_", " ")}
+                  </span>
+                </li>
+              ))}
+            </ul>
+          )}
+        </section>
+
+        <section className="card p-5 lg:col-span-2">
+          <h2 className="text-sm font-semibold">Quick actions</h2>
+          <p className="text-xs text-slate-500">Everything the front desk needs.</p>
+          <div className="mt-4 grid gap-2">
+            <QuickAction
+              href="/patients/new"
+              title="Add a patient"
+              note="Name, phone, notes"
+            />
+            <QuickAction
+              href="/billing/new"
+              title="Create an invoice"
+              note="Consultation, meds, procedures"
+            />
+            <QuickAction
+              href="/billing"
+              title="Collect a payment"
+              note="Settle dues, print receipts"
+            />
+            <QuickAction
+              href="/appointments"
+              title="Check in a patient"
+              note="Update today's queue"
+            />
+          </div>
+        </section>
+      </div>
+    </AppShell>
+  );
+}
+
+function StatCard({
+  label,
+  value,
+  note,
+  icon,
+  accent,
+}: {
+  label: string;
+  value: string;
+  note: string;
+  icon: React.ReactNode;
+  accent?: boolean;
+}) {
+  return (
+    <div className={`card p-5 ${accent ? "ring-1 ring-brand-600/10" : ""}`}>
+      <div className="flex items-center justify-between">
+        <p className="text-[13px] font-medium text-slate-500">{label}</p>
+        <span
+          className={`grid size-8 place-items-center rounded-lg ${
+            accent ? "bg-brand-50 text-brand-700" : "bg-slate-100 text-slate-500"
+          }`}
+        >
+          {icon}
+        </span>
+      </div>
+      <p className="mt-2 text-[26px] font-semibold leading-none tracking-tight tabular-nums">
+        {value}
+      </p>
+      <p className="mt-1.5 text-xs text-slate-400">{note}</p>
     </div>
+  );
+}
+
+function QuickAction({
+  href,
+  title,
+  note,
+}: {
+  href: string;
+  title: string;
+  note: string;
+}) {
+  return (
+    <Link
+      href={href}
+      className="group flex items-center justify-between rounded-xl border border-slate-200/80 px-3.5 py-3 transition hover:border-brand-600/40 hover:bg-brand-50/40"
+    >
+      <div>
+        <p className="text-sm font-medium">{title}</p>
+        <p className="text-xs text-slate-500">{note}</p>
+      </div>
+      <IconChevronRight className="size-4 text-slate-300 transition group-hover:text-brand-700" />
+    </Link>
   );
 }

@@ -1,6 +1,7 @@
-import { revalidatePath } from "next/cache";
+import Link from "next/link";
 import type { Metadata } from "next";
-import { AppHeader } from "@/components/app-header";
+import { AppShell, PageHeader } from "@/components/app-shell";
+import { IconPlus, IconSearch } from "@/components/icons";
 import { requireClinic } from "@/lib/clinic";
 
 export const metadata: Metadata = { title: "Patients — ClinicDesk" };
@@ -18,37 +19,13 @@ function cleanTerm(raw: string) {
   return raw.trim().replace(/[,()%_]/g, " ").slice(0, 60);
 }
 
-async function addPatient(formData: FormData) {
-  "use server";
-  const { supabase, user, membership } = await requireClinic();
-
-  const fullName = String(formData.get("full_name") ?? "").trim();
-  const phone = String(formData.get("phone") ?? "").trim();
-  if (!fullName || !phone) return;
-
-  const genderRaw = String(formData.get("gender") ?? "");
-  const gender =
-    genderRaw === "male" || genderRaw === "female" || genderRaw === "other"
-      ? genderRaw
-      : null;
-  const dob = String(formData.get("dob") ?? "").trim() || null;
-  const address = String(formData.get("address") ?? "").trim() || null;
-  const notes = String(formData.get("notes") ?? "").trim() || null;
-
-  const { error } = await supabase.from("patients").insert({
-    clinic_id: membership.clinic_id,
-    full_name: fullName,
-    phone,
-    gender,
-    dob,
-    address,
-    notes,
-    created_by: user.id,
-  });
-  if (error) throw new Error(error.message);
-
-  revalidatePath("/patients");
-}
+const initialsOf = (name: string) =>
+  name
+    .split(" ")
+    .filter(Boolean)
+    .slice(0, 2)
+    .map((w) => w[0]?.toUpperCase())
+    .join("");
 
 export default async function PatientsPage({
   searchParams,
@@ -56,7 +33,7 @@ export default async function PatientsPage({
   searchParams: Promise<{ q?: string }>;
 }) {
   const { q } = await searchParams;
-  const { supabase, membership } = await requireClinic();
+  const { supabase, user, membership } = await requireClinic();
   const clinicName = membership.clinics?.name ?? "Clinic";
 
   let query = supabase
@@ -76,153 +53,100 @@ export default async function PatientsPage({
   const rows = (patients as Patient[] | null) ?? [];
 
   return (
-    <div className="min-h-dvh">
-      <AppHeader clinicName={clinicName} active="/patients" />
-      <main className="mx-auto max-w-5xl px-6 py-8">
-        <div className="mb-6 flex flex-wrap items-end justify-between gap-4">
-          <div>
-            <h1 className="text-2xl font-semibold tracking-tight">Patients</h1>
-            <p className="mt-1 text-sm text-slate-500">
-              {rows.length} {rows.length === 1 ? "patient" : "patients"}
-              {term ? ` matching “${term}”` : ""}
+    <AppShell
+      clinicName={clinicName}
+      userEmail={user.email ?? ""}
+      role={membership.role}
+      active="/patients"
+    >
+      <PageHeader
+        eyebrow="Patient registry"
+        title="Patients"
+        subtitle={`${rows.length} ${rows.length === 1 ? "patient" : "patients"}${
+          term ? ` matching “${term}”` : ""
+        }`}
+        actions={
+          <>
+            <form className="relative" action="/patients">
+              <IconSearch className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-slate-400" />
+              <input
+                name="q"
+                defaultValue={q ?? ""}
+                placeholder="Search name or phone"
+                className="input w-56 pl-9"
+              />
+            </form>
+            <Link href="/patients/new" className="btn-primary">
+              <IconPlus className="size-3.5" />
+              Add patient
+            </Link>
+          </>
+        }
+      />
+
+      <div className="card overflow-hidden">
+        {error ? (
+          <p className="p-6 text-sm text-red-600">{error.message}</p>
+        ) : rows.length === 0 ? (
+          <div className="px-6 py-16 text-center">
+            <div className="mx-auto grid size-12 place-items-center rounded-2xl bg-slate-100 text-slate-400">
+              <IconSearch className="size-5" />
+            </div>
+            <p className="mt-4 text-sm font-medium text-slate-700">
+              {term ? "No patients match that search" : "No patients yet"}
             </p>
+            <p className="mt-1 text-sm text-slate-500">
+              {term
+                ? "Try a different name or phone number."
+                : "Add your first patient to start booking visits."}
+            </p>
+            {!term ? (
+              <Link href="/patients/new" className="btn-primary mt-5">
+                <IconPlus className="size-3.5" />
+                Add patient
+              </Link>
+            ) : null}
           </div>
-          <form className="flex gap-2" action="/patients">
-            <input
-              name="q"
-              defaultValue={q ?? ""}
-              placeholder="Search name or phone"
-              className="w-56 rounded-lg border border-slate-300 px-3 py-2 text-sm outline-none focus:border-teal-600 focus:ring-2 focus:ring-teal-600/20"
-            />
-            <button
-              type="submit"
-              className="rounded-lg border border-slate-300 px-3 py-2 text-sm font-medium text-slate-700 transition hover:bg-slate-50"
-            >
-              Search
-            </button>
-          </form>
-        </div>
-
-        <div className="grid gap-6 lg:grid-cols-3">
-          <section className="lg:col-span-2">
-            <div className="overflow-hidden rounded-xl border border-slate-200 bg-white">
-              {error ? (
-                <p className="p-6 text-sm text-red-600">{error.message}</p>
-              ) : rows.length === 0 ? (
-                <p className="p-8 text-center text-sm text-slate-500">
-                  No patients yet. Add the first one on the right.
-                </p>
-              ) : (
-                <table className="w-full text-left text-sm">
-                  <thead className="border-b border-slate-200 bg-slate-50 text-xs uppercase tracking-wide text-slate-500">
-                    <tr>
-                      <th className="px-4 py-2.5 font-medium">Name</th>
-                      <th className="px-4 py-2.5 font-medium">Phone</th>
-                      <th className="px-4 py-2.5 font-medium">Gender</th>
-                      <th className="px-4 py-2.5 font-medium">Added</th>
-                    </tr>
-                  </thead>
-                  <tbody>
-                    {rows.map((p) => (
-                      <tr
-                        key={p.id}
-                        className="border-b border-slate-100 last:border-0"
-                      >
-                        <td className="px-4 py-3 font-medium">{p.full_name}</td>
-                        <td className="px-4 py-3 text-slate-600">{p.phone}</td>
-                        <td className="px-4 py-3 capitalize text-slate-600">
-                          {p.gender ?? "—"}
-                        </td>
-                        <td className="px-4 py-3 text-slate-500">
-                          {new Date(p.created_at).toLocaleDateString("en-IN", {
-                            day: "2-digit",
-                            month: "short",
-                            year: "numeric",
-                          })}
-                        </td>
-                      </tr>
-                    ))}
-                  </tbody>
-                </table>
-              )}
-            </div>
-          </section>
-
-          <section>
-            <div className="rounded-xl border border-slate-200 bg-white p-5">
-              <h2 className="font-semibold">Add patient</h2>
-              <form action={addPatient} className="mt-4 space-y-3">
-                <Field label="Full name" required>
-                  <input
-                    name="full_name"
-                    required
-                    minLength={2}
-                    placeholder="Ravi Kumar"
-                    className={inputCls}
-                  />
-                </Field>
-                <Field label="Phone" required>
-                  <input
-                    name="phone"
-                    required
-                    inputMode="tel"
-                    placeholder="98765 43210"
-                    className={inputCls}
-                  />
-                </Field>
-                <div className="grid grid-cols-2 gap-3">
-                  <Field label="Gender">
-                    <select name="gender" defaultValue="" className={inputCls}>
-                      <option value="">—</option>
-                      <option value="male">Male</option>
-                      <option value="female">Female</option>
-                      <option value="other">Other</option>
-                    </select>
-                  </Field>
-                  <Field label="Date of birth">
-                    <input type="date" name="dob" className={inputCls} />
-                  </Field>
-                </div>
-                <Field label="Address">
-                  <input name="address" placeholder="Area, city" className={inputCls} />
-                </Field>
-                <Field label="Notes">
-                  <textarea name="notes" rows={2} className={inputCls} />
-                </Field>
-                <button
-                  type="submit"
-                  className="w-full rounded-lg bg-teal-700 px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-teal-800"
-                >
-                  Save patient
-                </button>
-              </form>
-            </div>
-          </section>
-        </div>
-      </main>
-    </div>
-  );
-}
-
-const inputCls =
-  "w-full rounded-lg border border-slate-300 px-3 py-2 text-sm outline-none focus:border-teal-600 focus:ring-2 focus:ring-teal-600/20";
-
-function Field({
-  label,
-  required,
-  children,
-}: {
-  label: string;
-  required?: boolean;
-  children: React.ReactNode;
-}) {
-  return (
-    <label className="block">
-      <span className="mb-1 block text-sm font-medium text-slate-700">
-        {label}
-        {required ? <span className="text-red-500"> *</span> : null}
-      </span>
-      {children}
-    </label>
+        ) : (
+          <table className="w-full">
+            <thead className="border-b border-slate-100 bg-slate-50/60">
+              <tr>
+                <th className="th">Patient</th>
+                <th className="th">Phone</th>
+                <th className="th">Gender</th>
+                <th className="th">Added</th>
+              </tr>
+            </thead>
+            <tbody className="divide-y divide-slate-100">
+              {rows.map((p) => (
+                <tr key={p.id} className="transition hover:bg-slate-50/60">
+                  <td className="td">
+                    <div className="flex items-center gap-3">
+                      <span className="grid size-9 shrink-0 place-items-center rounded-full bg-brand-50 text-xs font-semibold text-brand-800">
+                        {initialsOf(p.full_name)}
+                      </span>
+                      <span className="font-medium text-ink-900">{p.full_name}</span>
+                    </div>
+                  </td>
+                  <td className="td tabular-nums text-slate-600">{p.phone}</td>
+                  <td className="td">
+                    <span className="chip bg-slate-100 capitalize text-slate-600">
+                      {p.gender ?? "—"}
+                    </span>
+                  </td>
+                  <td className="td tabular-nums text-slate-500">
+                    {new Date(p.created_at).toLocaleDateString("en-IN", {
+                      day: "2-digit",
+                      month: "short",
+                      year: "numeric",
+                    })}
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        )}
+      </div>
+    </AppShell>
   );
 }
