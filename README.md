@@ -46,3 +46,32 @@ node -v   # 20+
 - Money: `numeric` in Postgres, integer paise in app math.
 - Timestamps: `timestamptz`; day boundaries in the clinic's timezone.
 - Service-role key is server-only (never in Flutter, never in `NEXT_PUBLIC_*`).
+
+## Demo data
+
+The sales demo runs on one seeded clinic ("Asha Family Clinic"). To restore it
+after a messy demo:
+
+```bash
+# dry run — prints what would change
+node scripts/reset-demo.mjs
+
+# wipe and reseed (needs the secret key; never commit it)
+SUPABASE_SECRET_KEY=sb_secret_... node scripts/reset-demo.mjs --apply
+```
+
+The secret key lives in the Supabase dashboard under Project Settings → API
+keys. The script deletes every clinic owned by the demo user, so only use it
+against the demo project.
+
+## Deployment
+
+The web app deploys to Vercel with the repo's `apps/web` directory as the
+project root. Production environment variables:
+
+- `NEXT_PUBLIC_SUPABASE_URL`
+- `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY`
+
+Sign-in works on the deployed domain without extra configuration; add the
+domain to Supabase Auth → URL Configuration if email confirmation links should
+return to production.

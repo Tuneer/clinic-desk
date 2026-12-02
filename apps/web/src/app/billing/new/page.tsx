@@ -83,9 +83,9 @@ async function createInvoice(formData: FormData) {
 export default async function NewInvoicePage({
   searchParams,
 }: {
-  searchParams: Promise<{ error?: string }>;
+  searchParams: Promise<{ error?: string; patient?: string }>;
 }) {
-  const { error } = await searchParams;
+  const { error, patient: prefillId } = await searchParams;
   const { supabase, user, membership } = await requireClinic();
 
   const { data: patientData } = await supabase
@@ -98,6 +98,22 @@ export default async function NewInvoicePage({
   const patients =
     (patientData as { id: string; full_name: string; phone: string | null }[] | null) ??
     [];
+
+  let prefillPatient = patients.find((p) => p.id === prefillId) ?? null;
+  if (prefillId && !prefillPatient) {
+    const { data } = await supabase
+      .from("patients")
+      .select("id, full_name, phone")
+      .eq("clinic_id", membership.clinic_id)
+      .eq("id", prefillId)
+      .maybeSingle();
+    prefillPatient =
+      (data as { id: string; full_name: string; phone: string | null } | null) ?? null;
+  }
+  const patientOptions = prefillPatient
+    ? [prefillPatient, ...patients.filter((p) => p.id !== prefillPatient!.id)]
+    : patients;
+
   const message = error ? (ERRORS[error] ?? ERRORS.save) : null;
 
   return (
@@ -131,9 +147,15 @@ export default async function NewInvoicePage({
             <label htmlFor="patient_id" className="label">
               Patient
             </label>
-            <select id="patient_id" name="patient_id" required className="input">
+            <select
+              id="patient_id"
+              name="patient_id"
+              required
+              className="input"
+              defaultValue={prefillPatient?.id ?? ""}
+            >
               <option value="">Select a patient…</option>
-              {patients.map((p) => (
+              {patientOptions.map((p) => (
                 <option key={p.id} value={p.id}>
                   {p.full_name}
                   {p.phone ? ` · ${p.phone}` : ""}

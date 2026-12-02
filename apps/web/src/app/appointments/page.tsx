@@ -115,7 +115,7 @@ async function setStatus(formData: FormData) {
 export default async function AppointmentsPage({
   searchParams,
 }: {
-  searchParams: Promise<{ d?: string; error?: string }>;
+  searchParams: Promise<{ d?: string; error?: string; patient?: string }>;
 }) {
   const params = await searchParams;
   const day = /^\d{4}-\d{2}-\d{2}$/.test(params.d ?? "") ? params.d! : istToday();
@@ -146,6 +146,21 @@ export default async function AppointmentsPage({
   const patients =
     (patientData as { id: string; full_name: string; phone: string }[] | null) ??
     [];
+
+  const prefillId = params.patient ?? "";
+  let prefillPatient = patients.find((p) => p.id === prefillId) ?? null;
+  if (prefillId && !prefillPatient) {
+    const { data } = await supabase
+      .from("patients")
+      .select("id, full_name, phone")
+      .eq("clinic_id", membership.clinic_id)
+      .eq("id", prefillId)
+      .maybeSingle();
+    prefillPatient = (data as { id: string; full_name: string; phone: string } | null) ?? null;
+  }
+  const patientOptions = prefillPatient
+    ? [prefillPatient, ...patients.filter((p) => p.id !== prefillPatient.id)]
+    : patients;
 
   const timeFmt = new Intl.DateTimeFormat("en-IN", {
     hour: "2-digit",
@@ -318,11 +333,16 @@ export default async function AppointmentsPage({
                 <span className="label">
                   Patient <span className="text-red-500">*</span>
                 </span>
-                <select name="patient_id" required className="input" defaultValue="">
+                <select
+                  name="patient_id"
+                  required
+                  className="input"
+                  defaultValue={prefillPatient?.id ?? ""}
+                >
                   <option value="" disabled>
                     Select patient
                   </option>
-                  {patients.map((p) => (
+                  {patientOptions.map((p) => (
                     <option key={p.id} value={p.id}>
                       {p.full_name} · {p.phone}
                     </option>

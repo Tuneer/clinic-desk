@@ -121,12 +121,17 @@ export default async function PatientsPage({
               {rows.map((p) => (
                 <tr key={p.id} className="transition hover:bg-slate-50/60">
                   <td className="td">
-                    <div className="flex items-center gap-3">
+                    <Link
+                      href={`/patients/${p.id}`}
+                      className="flex items-center gap-3 group"
+                    >
                       <span className="grid size-9 shrink-0 place-items-center rounded-full bg-brand-50 text-xs font-semibold text-brand-800">
                         {initialsOf(p.full_name)}
                       </span>
-                      <span className="font-medium text-ink-900">{p.full_name}</span>
-                    </div>
+                      <span className="font-medium text-ink-900 transition group-hover:text-brand-800">
+                        {p.full_name}
+                      </span>
+                    </Link>
                   </td>
                   <td className="td tabular-nums text-slate-600">{p.phone}</td>
                   <td className="td">
