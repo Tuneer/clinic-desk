@@ -161,12 +161,12 @@ export default async function AppointmentsPage({
     timeZone: "Asia/Kolkata",
   });
 
-  const prev = new Date(start.getTime() - DAY_MS)
-    .toISOString()
-    .slice(0, 10);
-  const next = new Date(start.getTime() + DAY_MS)
-    .toISOString()
-    .slice(0, 10);
+  const istDay = (offsetMs: number) =>
+    new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Kolkata" }).format(
+      new Date(start.getTime() + offsetMs),
+    );
+  const prev = istDay(-DAY_MS);
+  const next = istDay(DAY_MS);
 
   const pending = appointments.filter((a) =>
     ["booked", "confirmed", "checked_in"].includes(a.status),
