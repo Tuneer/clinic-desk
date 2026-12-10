@@ -75,3 +75,17 @@ project root. Production environment variables:
 Sign-in works on the deployed domain without extra configuration; add the
 domain to Supabase Auth → URL Configuration if email confirmation links should
 return to production.
+
+## Keep-alive
+
+Free-plan Supabase projects pause after about a week without activity. The
+deployed app exposes `GET /api/keepalive`, which performs a lightweight
+PostgREST read, and `apps/web/vercel.json` runs it daily via a Vercel cron
+(03:17 UTC). A 200 JSON response means the demo backend is awake:
+
+```bash
+curl -s https://clinic-desk-web.vercel.app/api/keepalive
+```
+
+If the project was already paused, restore it from the Supabase dashboard
+first — while paused the project hostname does not resolve.
