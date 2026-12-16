@@ -8,15 +8,15 @@ No login credentials or secrets are stored in this folder.
 
 | File | Who it is for | When to use it |
 | --- | --- | --- |
-| `ClinicDesk-Brochure.pdf` | Client (share freely) | Send on WhatsApp / email before or after a call, or leave with the clinic. 4 pages: pitch, features with real screenshots, pricing, FAQ, "live today vs go-live", next steps. |
-| `ClinicDesk-Demo-Walkthrough.mp4` | Client (share freely) | ~2-minute narrated tour of the real product (1920×1080, English voice-over with captions). Send to a prospect who has not booked a call yet, or as a recap after a demo. |
-| `ClinicDesk-Sales-Playbook.pdf` | Salesperson only — **internal, do not send to clients** | 6-page playbook: best-fit clinics, 30-second pitch, discovery questions, 15-minute demo flow, pricing & quoting, objection handling, trial follow-up cadence, WhatsApp/email templates, demo login & rules, security & honesty rules. Demo data setup is in a clearly marked "Admin only" section. |
+| `ClinicDesk-Brochure.pdf` | Client (share freely) | Send on WhatsApp / email before or after a call, or leave with the clinic. 4 pages: pitch, platforms (web + Android, iPhone coming), features with real screenshots, pricing + how to pay, onboarding steps, FAQ, contact. |
+| `ClinicDesk-Demo-Walkthrough.mp4` | Client (share freely) | ~2.5-minute narrated tour of the real product (1920×1080, English voice-over with captions), including a web/Android/iPhone-coming scene and a closing card with plans and how to buy. Send to a prospect who has not booked a call yet, or as a recap after a demo. |
+| `ClinicDesk-Sales-Playbook.pdf` | Salesperson — **shareable with clients** | 6-page sales & demo guide: best-fit clinics, 30-second pitch, discovery questions, 15-minute demo flow, pricing & payment, honest answers, trial follow-up cadence, WhatsApp/email templates, demo login & data, security & honest claims. Written for the sales team and safe to hand to a clinic. |
 | `docs/DEMO-SCRIPT.md` | Salesperson | Line-by-line 10–12 minute live demo script. |
 | `docs/SALES-KIT.md` | Salesperson / owner | Pricing, per-salesperson demo login setup (`DEMO_EMAIL`), onboarding checklist, security rules. |
 
 Quick share message for a prospect:
 
-> Hello Dr. ______, here is a 2-minute walkthrough of ClinicDesk and a 4-page
+> Hello Dr. ______, here is a short walkthrough of ClinicDesk and a 4-page
 > brochure. You can start a free trial (no card) at
 > https://clinic-desk-web.vercel.app — happy to help you set up your clinic
 > on a 10-minute call.
@@ -29,8 +29,8 @@ Quick share message for a prospect:
   the demo clinic ("Asha Family Clinic") with demo data only.
 - `brochure.html` — source of `ClinicDesk-Brochure.pdf` (A4, print CSS).
 - `playbook.html` — source of `ClinicDesk-Sales-Playbook.pdf` (A4, print CSS).
-- `cards/title.html`, `cards/end.html` — 1920×1080 title and closing cards for
-  the video.
+- `cards/title.html`, `cards/platforms.html`, `cards/end.html` — 1920×1080
+  title, platforms and closing cards for the video.
 - `build.mjs` — rebuild script (PDFs via headless Chrome, video via macOS
   `say` + `ffmpeg`).
 
@@ -66,11 +66,15 @@ update `brochure.html` and `playbook.html` to match, then rebuild the PDFs.
 ## Notes
 
 - The video says explicitly that reminder sending is simulated in demo mode;
-  do not edit that out — the playbook's honesty rules depend on it.
-- `ClinicDesk-Sales-Playbook.pdf` is internal. Send only the brochure and the
-  video to prospects.
+  do not edit that out — the honesty rules depend on it.
+- Both PDFs and the video are written to be read by clients *and* salespeople.
+  Neither PDF contains logins, keys or terminal commands.
 - Salespeople only need the site URL and their own demo login. Seeding and
   resetting demo data is done by the owner (`DEMO_EMAIL` + reset script in
   `docs/SALES-KIT.md`); salespeople never run scripts or handle keys.
+- Contact / buy path shown in the brochure, guide and video: reply to the
+  WhatsApp message the file was sent on, or email **gdkntuneer@gmail.com**.
+  If that contact or the pricing changes, update `brochure.html`,
+  `playbook.html` and `cards/end.html`, then rebuild.
 - No passwords, Supabase secret keys or demo logins appear anywhere in these
   files. Keep it that way when editing.

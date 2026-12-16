@@ -135,6 +135,8 @@ must already exist on the site. See `docs/SALES-KIT.md`.
 - Show the Flutter app on an Android phone/emulator: sign in with the same
   account → Patients, Appointments (day queue, status buttons, booking with
   reminder), Billing (invoices, record payment). Same data, same login.
+- If asked about iPhone: the same Flutter app is being prepared for iOS; it
+  is not available yet and there is no App Store listing.
 
 ## Handle the common questions
 
@@ -143,15 +145,18 @@ must already exist on the site. See `docs/SALES-KIT.md`.
 | "Is my data separate from other clinics?" | Yes — row-level security on every table; no clinic can query another clinic's rows. |
 | "Do reminders actually send today?" | Demo mode simulates sending. Going live means connecting a WhatsApp Business / SMS provider to the same reminder queue. |
 | "Can my receptionist use it?" | Yes — roles: Owner (settings, staff, everything), Doctor, Receptionist. |
-| "Does it work offline / on phone?" | Android app covers patients, appointments and billing; web covers everything including visits, reports and printing. |
+| "Does it work offline / on phone?" | Android app covers patients, appointments and billing; web covers everything including visits, reports and printing. An iPhone/iPad app is in progress from the same Flutter codebase — say it is coming, not available. |
 | "What about GST?" | Add your GSTIN in Settings and set the default tax rate; invoices show tax split and print with GSTIN. |
-| "Price?" | (Use your own pricing; suggest per-clinic monthly plan with a free trial.) |
+| "Price / how do we pay?" | Solo ₹599 or Clinic ₹1,199 per clinic/month (GST extra), 14-day free trial. We send a secure payment link or UPI details on WhatsApp and activate the clinic the same day. |
 
 ## After the demo
 
 - Send the brochure PDF, walkthrough video and landing page link the same day.
 - If the demo data needs a refresh for the next call, ask the admin (see
   "Admin only" above) — salespeople don't run any scripts.
+- When the clinic picks a plan: send the payment link/UPI details 1-to-1 on
+  WhatsApp, activate the same day, send the GST receipt, and book a
+  10-minute call to enter their first patients and staff.
 - If a real clinic signs up: send them the landing page, let them create
   their account from **Start free trial**, then walk through **Settings**,
   staff, and the first booking. The full checklist is in `docs/SALES-KIT.md`.

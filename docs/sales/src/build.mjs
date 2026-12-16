@@ -89,7 +89,12 @@ if (doVideo) {
       title: "One calm screen for the clinic day",
       subtitle: "Patients · Appointments · Visits · Billing · Reminders · Reports",
       narration:
-        "ClinicDesk brings the whole clinic day into one place. Reception works on the web, and doctors and billing work on the Android app with the same login.",
+        "ClinicDesk brings the whole clinic day into one place — from the first booking to the end-of-day collections report.",
+    },
+    {
+      card: "cards/platforms.html", move: "in",
+      narration:
+        "Use the screen you already have. The browser has the full dashboard. The Android app covers patients, appointments and billing on the phones your staff already carry. And an iPhone and iPad app is coming from the same codebase.",
     },
     {
       shot: "appointments.jpg", move: "lr",
@@ -157,7 +162,7 @@ if (doVideo) {
     {
       card: "cards/end.html", move: "in",
       narration:
-        "Start your free trial at clinic dash web dot vercel dot app. Plans start at five ninety-nine rupees per clinic, per month. Web and Android, no card needed to start.",
+        "Start your free trial at clinic dash web dot vercel dot app. Plans start at five ninety-nine rupees a month, plus GST, for web and Android today, with iPhone coming. To activate a plan, reply to our WhatsApp message — we'll send a secure payment link and set you up the same day.",
     },
   ];
 

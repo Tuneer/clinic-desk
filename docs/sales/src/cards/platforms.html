@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { width: 1920px; height: 1080px; overflow: hidden; }
+  body {
+    font-family: "Helvetica Neue", Helvetica, Arial, sans-serif;
+    background:
+      radial-gradient(900px 620px at 88% 8%, rgba(31, 166, 137, 0.34) 0%, transparent 60%),
+      radial-gradient(800px 560px at 4% 100%, rgba(99, 102, 241, 0.26) 0%, transparent 58%),
+      #0b1220;
+    color: #fff; display: flex; flex-direction: column; justify-content: center; padding: 0 130px;
+  }
+  .eyebrow { font-size: 26px; font-weight: 800; letter-spacing: 0.22em; text-transform: uppercase; color: #79dac2; margin-bottom: 22px; }
+  h1 { font-size: 76px; line-height: 1.06; letter-spacing: -0.03em; font-weight: 800; max-width: 1500px; }
+  h1 span { color: #79dac2; }
+  .cards { display: grid; grid-template-columns: repeat(3, 1fr); gap: 34px; margin-top: 58px; }
+  .card {
+    background: rgba(255, 255, 255, 0.055); border: 1px solid rgba(255, 255, 255, 0.14);
+    border-radius: 28px; padding: 40px 38px 36px;
+  }
+  .ic {
+    width: 76px; height: 76px; border-radius: 22px; background: rgba(18, 134, 111, 0.35);
+    border: 1px solid rgba(121, 218, 194, 0.35); display: flex; align-items: center; justify-content: center; margin-bottom: 26px;
+  }
+  .card h2 { font-size: 34px; letter-spacing: -0.02em; margin-bottom: 12px; }
+  .card p { font-size: 24px; line-height: 1.38; color: #c3d0df; }
+  .tag { display: inline-block; margin-top: 22px; font-size: 20px; font-weight: 800; letter-spacing: 0.06em; text-transform: uppercase; padding: 9px 20px; border-radius: 999px; }
+  .tag.live { background: rgba(18, 134, 111, 0.45); border: 1px solid rgba(121, 218, 194, 0.5); color: #d5f5ec; }
+  .tag.soon { background: rgba(255, 255, 255, 0.08); border: 1px solid rgba(255, 255, 255, 0.22); color: #9fb0c3; }
+  .url { position: absolute; left: 130px; bottom: 64px; font-size: 26px; font-weight: 700; color: #9fb0c3; }
+</style>
+</head>
+<body>
+  <div class="eyebrow">One clinic, everywhere</div>
+  <h1>Use the screen you <span>already have.</span></h1>
+  <div class="cards">
+    <div class="card">
+      <div class="ic">
+        <svg width="38" height="38" viewBox="0 0 24 24" fill="none" stroke="#adebda" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="3" width="20" height="14" rx="2"/><path d="M8 21h8M12 17v4"/></svg>
+      </div>
+      <h2>Browser</h2>
+      <p>The full dashboard on any laptop — patients, visits, billing, reports and printing.</p>
+      <span class="tag live">Live</span>
+    </div>
+    <div class="card">
+      <div class="ic">
+        <svg width="38" height="38" viewBox="0 0 24 24" fill="none" stroke="#adebda" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="6" y="2" width="12" height="20" rx="2.5"/><path d="M11 18h2"/></svg>
+      </div>
+      <h2>Android app</h2>
+      <p>Patients, appointments and billing on the phones your staff already carry — same login.</p>
+      <span class="tag live">Live · APK</span>
+    </div>
+    <div class="card">
+      <div class="ic">
+        <svg width="38" height="38" viewBox="0 0 24 24" fill="none" stroke="#adebda" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="2" width="16" height="20" rx="2.5"/><path d="M9 18h6"/></svg>
+      </div>
+      <h2>iPhone &amp; iPad</h2>
+      <p>Coming from the same Flutter app. Ask on WhatsApp to be told when it is ready.</p>
+      <span class="tag soon">Coming soon</span>
+    </div>
+  </div>
+  <div class="url">clinic-desk-web.vercel.app</div>
+</body>
+</html>
