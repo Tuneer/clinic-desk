@@ -53,13 +53,16 @@ The landing page shows these plans; edit the `PLANS` array in
 ## Give each salesperson their own demo login
 
 Never share the owner login or the main demo account. Each salesperson gets
-their own account and their own seeded demo clinic:
+their own account and their own seeded demo clinic. Salespeople only ever
+need the site URL and their own login — **they never run scripts or handle
+keys; everything below is done by you (the owner) once per salesperson**:
 
-1. Open https://clinic-desk-web.vercel.app → **Start free trial** → create an
-   account with their own email and a password.
-2. Sign in and create the clinic (any name; the reset script replaces it).
-3. Optional — seed a clean, full demo clinic into that account. First make
-   sure the auth user exists (step 1), then in your own terminal:
+1. Ask the salesperson to open https://clinic-desk-web.vercel.app →
+   **Start free trial** and create an account with their own email and a
+   password.
+2. They sign in and create the clinic (any name; the reset script replaces it).
+3. Seed a clean, full demo clinic into that account. First make sure the auth
+   user exists (step 1), then in your own terminal:
 
    macOS / Linux (bash / zsh):
 
@@ -81,6 +84,12 @@ their own account and their own seeded demo clinic:
    email or chat. The script deletes every clinic owned by `DEMO_EMAIL` and
    recreates the "Asha Family Clinic" demo (6 patients, 5 appointments today,
    3 invoices, 3 visits, 5 reminders). Run without `--apply` for a dry run.
+
+After that, the salesperson just signs in and demos. Before a call they check
+that Today shows the 5 appointments (if not, they pick the date with bookings
+on Appointments). If the data looks stale they message you — "please reset
+demo data" — and you rerun the command above. They never touch a terminal,
+the secret key or any status URL.
 
 ## What to send a client
 

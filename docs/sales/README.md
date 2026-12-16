@@ -10,7 +10,7 @@ No login credentials or secrets are stored in this folder.
 | --- | --- | --- |
 | `ClinicDesk-Brochure.pdf` | Client (share freely) | Send on WhatsApp / email before or after a call, or leave with the clinic. 4 pages: pitch, features with real screenshots, pricing, FAQ, "live today vs go-live", next steps. |
 | `ClinicDesk-Demo-Walkthrough.mp4` | Client (share freely) | ~2-minute narrated tour of the real product (1920×1080, English voice-over with captions). Send to a prospect who has not booked a call yet, or as a recap after a demo. |
-| `ClinicDesk-Sales-Playbook.pdf` | Salesperson only — **internal, do not send to clients** | 6-page playbook: best-fit clinics, 30-second pitch, discovery questions, 15-minute demo flow, pricing & quoting, objection handling, trial follow-up cadence, WhatsApp/email templates, demo account reset, security & honesty rules. |
+| `ClinicDesk-Sales-Playbook.pdf` | Salesperson only — **internal, do not send to clients** | 6-page playbook: best-fit clinics, 30-second pitch, discovery questions, 15-minute demo flow, pricing & quoting, objection handling, trial follow-up cadence, WhatsApp/email templates, demo login & rules, security & honesty rules. Demo data setup is in a clearly marked "Admin only" section. |
 | `docs/DEMO-SCRIPT.md` | Salesperson | Line-by-line 10–12 minute live demo script. |
 | `docs/SALES-KIT.md` | Salesperson / owner | Pricing, per-salesperson demo login setup (`DEMO_EMAIL`), onboarding checklist, security rules. |
 
@@ -69,5 +69,8 @@ update `brochure.html` and `playbook.html` to match, then rebuild the PDFs.
   do not edit that out — the playbook's honesty rules depend on it.
 - `ClinicDesk-Sales-Playbook.pdf` is internal. Send only the brochure and the
   video to prospects.
+- Salespeople only need the site URL and their own demo login. Seeding and
+  resetting demo data is done by the owner (`DEMO_EMAIL` + reset script in
+  `docs/SALES-KIT.md`); salespeople never run scripts or handle keys.
 - No passwords, Supabase secret keys or demo logins appear anywhere in these
   files. Keep it that way when editing.

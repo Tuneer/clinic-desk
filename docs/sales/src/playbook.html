@@ -119,7 +119,7 @@
       </tr>
       <tr>
         <td style="padding-left:0;"><b>docs/SALES-KIT.md</b></td>
-        <td>Pricing table, onboarding checklist, per-salesperson demo account setup, security rules.</td>
+        <td>Pricing table, onboarding checklist, security rules (demo accounts are seeded by the owner).</td>
       </tr>
     </table>
   </div>
@@ -139,7 +139,7 @@
         <li>Pricing &amp; quoting</li>
         <li>Objection handling</li>
         <li>Closing, trial handoff &amp; templates</li>
-        <li>Demo account, reset &amp; rules</li>
+        <li>Demo login &amp; rules</li>
       </ol>
     </div>
   </div>
@@ -229,29 +229,26 @@
   </section>
 
   <section class="blk">
-    <h3><span class="num">5</span>Before the call (2 minutes)</h3>
+    <h3><span class="num">5</span>Before the call (30 seconds — nothing technical)</h3>
     <div class="grid2">
-      <div class="card">
-        <h4>Checklist</h4>
-        <ul class="check" style="margin:0;">
-          <li>Open <b>clinic-desk-web.vercel.app/api/keepalive</b> — expect <span class="kbd">{"ok":true,...}</span>. If not, restore the Supabase project.</li>
-          <li>Reset your demo data so counters and the day queue are clean (page 6).</li>
-          <li>Sign in with <b>your own</b> demo account; Today should show 5 appointments.</li>
-          <li>Keep a second tab on the landing page for pricing &amp; FAQ.</li>
-          <li>Have the brochure PDF ready to share after the call.</li>
-        </ul>
+      <div class="card tint">
+        <h4>Your 3 steps</h4>
+        <ol style="margin:0;padding-left:4.5mm;font-size:8.6pt;">
+          <li>Open <b>clinic-desk-web.vercel.app</b> and sign in with <b>your own</b> demo account.</li>
+          <li>On the Dashboard check <b>Today</b> shows 5 appointments. If it shows 0, open <b>Appointments</b> and pick the date that has the bookings — that's the day you demo.</li>
+          <li>Keep the landing page open in a second tab (pricing &amp; FAQ) and have the brochure PDF ready to send after the call.</li>
+        </ol>
       </div>
       <div class="card">
-        <h4>Setup check</h4>
-        <ul class="check" style="margin:0;">
-          <li>Share the <b>browser window only</b> (not the whole desktop).</li>
-          <li>Close email, chat and password managers.</li>
-          <li>Zoom the browser to 100–110% so the front desk UI is readable.</li>
-          <li>Never type or show a password while sharing.</li>
-          <li>Use <b>your own</b> demo account — never the owner login.</li>
+        <h4>You never need</h4>
+        <ul class="check" style="margin:0;font-size:8.6pt;">
+          <li>Terminal commands, scripts, secret keys or any API/status page.</li>
+          <li>Anyone else's login — only your own demo account.</li>
+          <li>To fix demo data yourself. If it looks stale or empty, message the admin: “Please reset demo data for my@email”.</li>
         </ul>
       </div>
     </div>
+    <p class="fine" style="margin-top:1.6mm;">On the call: share the <b>browser window only</b> (not the whole desktop), close email and chat, and never type a password on a shared screen.</p>
   </section>
 
   <section class="blk">
@@ -384,14 +381,33 @@
   <h2>Your demo account, routines and rules.</h2>
   <p class="sub">Never share the owner login or the main demo account. Every salesperson uses their own account and their own seeded demo clinic.</p>
 
-  <section class="blk">
-    <h3><span class="num">12</span>Getting your own demo clinic</h3>
-    <div class="card" style="margin-bottom:3mm;">
-      <ol class="num-list" style="margin-bottom:1.4mm;">
-        <li>Open https://clinic-desk-web.vercel.app → <b>Start free trial</b> → create an account with your own email and a password.</li>
-        <li>Sign in and create the clinic (any name — the reset script replaces it).</li>
-        <li>Ask the team to seed a clean demo clinic into your account. Run from the owner's terminal — the secret key stays on the owner's machine and is never shared in chat:</li>
-      </ol>
+  <section class="blk" style="margin-bottom:2.8mm;">
+    <h3><span class="num">12</span>Your demo login — set up once</h3>
+    <div class="grid2">
+      <div class="card tint">
+        <h4>One-time setup (10 minutes)</h4>
+        <ol style="margin:0;padding-left:4.5mm;font-size:8.6pt;">
+          <li>Open <b>clinic-desk-web.vercel.app</b> → <b>Start free trial</b> → create an account with your own email and a password.</li>
+          <li>Sign in and create a clinic (any name).</li>
+          <li>Message the admin: “Please seed my demo clinic: <i>you@example.com</i>”. They load the demo data into your account and confirm — you never run anything.</li>
+        </ol>
+      </div>
+      <div class="card">
+        <h4>Before / after each demo</h4>
+        <ul class="check" style="margin:0;font-size:8.6pt;">
+          <li><b>Before:</b> sign in; Today should show 5 appointments. If it shows 0, pick the date with bookings on Appointments.</li>
+          <li><b>Before:</b> landing page open in a second tab; brochure ready.</li>
+          <li><b>After:</b> send brochure + video + landing link, log the outcome.</li>
+          <li><b>If data looks stale:</b> ask the admin to reset it — you never run scripts or handle keys.</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <section class="blk" style="margin-bottom:2.8mm;">
+    <h3><span class="num">13</span>Admin only — seeding &amp; resetting demo clinics</h3>
+    <div class="card">
+      <p style="font-size:8.4pt;margin-bottom:1.4mm;"><b>Salespeople skip this page.</b> The owner checks <b>/api/keepalive</b> returns <span class="kbd">{"ok":true,...}</span> (restore the Supabase project if not), then runs:</p>
       <div class="grid2">
         <pre style="margin:0;">macOS / Linux
   cd path/to/clinic-desk
@@ -404,32 +420,12 @@
   $env:DEMO_EMAIL = "you@example.com"
   node scripts\reset-demo.mjs --apply</pre>
       </div>
-      <p class="fine" style="margin-top:1.6mm;">Without <b>--apply</b> the script only prints a dry run. With it, it deletes every clinic owned by <b>DEMO_EMAIL</b> and recreates “Asha Family Clinic”: 6 patients, 5 appointments on the demo day, 3 invoices, 3 visits, 5 reminders. Destructive — only ever against a dedicated demo account, never a real clinic.</p>
-    </div>
-    <div class="grid2" style="margin-top:3.4mm;">
-      <div class="card">
-        <h4>Before every demo (2 min)</h4>
-        <ol style="margin:0;padding-left:4.5mm;font-size:8.4pt;">
-          <li>Open <b>/api/keepalive</b> — expect <span class="kbd">{"ok":true,...}</span>.</li>
-          <li>Reset your demo data (command above, your own DEMO_EMAIL).</li>
-          <li>Sign in; Today should show 5 appointments.</li>
-          <li>Keep the landing page open in a second tab for pricing &amp; FAQ.</li>
-        </ol>
-      </div>
-      <div class="card">
-        <h4>After every demo</h4>
-        <ol style="margin:0;padding-left:4.5mm;font-size:8.4pt;">
-          <li>Reset your demo data again so the next demo starts clean.</li>
-          <li>Send the brochure + walkthrough video + landing page link.</li>
-          <li>Log the outcome and next action in your tracker (same day).</li>
-          <li>If the clinic signs up: hand over using <b>docs/SALES-KIT.md</b>.</li>
-        </ol>
-      </div>
+      <p class="fine" style="margin-top:1.4mm;"><b>--apply</b> deletes every clinic owned by <b>DEMO_EMAIL</b> and recreates the “Asha Family Clinic” demo (6 patients, 5 appointments, 3 invoices, 3 visits, 5 reminders). Demo accounts only; dry run without <b>--apply</b>. Run it when the salesperson asks.</p>
     </div>
   </section>
 
-  <section class="blk">
-    <h3><span class="num">13</span>Daily routine &amp; pipeline tracker</h3>
+  <section class="blk" style="margin-bottom:2.8mm;">
+    <h3><span class="num">14</span>Daily routine &amp; pipeline tracker</h3>
     <div class="grid2">
       <div class="card">
         <h4>Suggested daily blocks</h4>
@@ -447,25 +443,25 @@
     </div>
   </section>
 
-  <section class="blk">
-    <h3><span class="num">14</span>Rules — security &amp; honesty</h3>
+  <section class="blk" style="margin-bottom:0;">
+    <h3><span class="num">15</span>Rules — security &amp; honesty</h3>
     <div class="grid2">
       <div class="card tint">
         <h4>Security</h4>
         <ul style="margin:0;font-size:8.2pt;">
           <li>Never share the owner login, the main demo account or another salesperson's account.</li>
           <li>Never put the Supabase secret key, database password or any password in a doc, ticket, chat, group or email.</li>
-          <li>Never type a password on a shared screen. The landing page, publishable key and project URL are public; secrets are not.</li>
-          <li>The reset script is destructive: only your own demo account. Don't paste real patient details into chats or trackers.</li>
+          <li>Never type a password on a shared screen. The landing page and project URL are public; secrets are not.</li>
+          <li>Demo accounts only — never put a real clinic's or patient's details in chats, trackers or test accounts.</li>
         </ul>
       </div>
       <div class="card">
         <h4>Honesty — say this, not that</h4>
         <ul style="margin:0;font-size:8.2pt;">
-          <li><b>Say:</b> reminder queue, text and schedule are live; <b>not:</b> “WhatsApp messages are already going out”.</li>
-          <li><b>Say:</b> web covers everything, Android covers patients, appointments &amp; billing; <b>not:</b> “full Android app”.</li>
-          <li><b>Say:</b> data isolated per clinic with row-level security; <b>not:</b> “DPDP certified / compliant”.</li>
-          <li><b>Say:</b> payments recorded (cash/UPI/card) today; <b>not:</b> “online payment links” or “automated data import”.</li>
+          <li><b>Say:</b> reminder queue, text and schedule are live; <b>not:</b> “WhatsApp messages already go out”.</li>
+          <li><b>Say:</b> web covers everything, Android patients, appointments &amp; billing; <b>not:</b> “full Android app”.</li>
+          <li><b>Say:</b> data isolated per clinic with row-level security; <b>not:</b> “DPDP certified”.</li>
+          <li><b>Say:</b> payments recorded (cash/UPI/card); <b>not:</b> “online payment links”.</li>
         </ul>
       </div>
     </div>

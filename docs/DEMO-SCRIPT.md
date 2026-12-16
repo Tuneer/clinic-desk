@@ -5,38 +5,45 @@ below runs on the live demo clinic ("Asha Family Clinic") at
 https://clinic-desk-web.vercel.app using the demo account credentials shared
 separately (never commit or paste them in docs/chat).
 
-## Before the call (2 minutes)
+## Before the call (30 seconds — nothing technical)
 
-1. Open https://clinic-desk-web.vercel.app/api/keepalive — you should see
-   `{"ok":true,...}`. If not, restore the Supabase project from the dashboard
-   (free plan pauses after ~a week of no activity).
-2. Reset the demo data so counters and today's schedule are clean:
+1. Open https://clinic-desk-web.vercel.app in Chrome and sign in with **your
+   own** demo account. The dashboard "Today" should show 5 appointments. If it
+   shows 0, open **Appointments** and pick the date that has the bookings —
+   demo that day.
+2. Keep a second tab on the landing page (https://clinic-desk-web.vercel.app,
+   no login needed) for the pitch, features, pricing and FAQ a client can read
+   later.
+3. Keep the brochure PDF open so you can forward it after the call.
 
-   ```bash
-   cd clinic-desk
-   SUPABASE_SECRET_KEY=sb_secret_... node scripts/reset-demo.mjs --apply
-   ```
+If the demo data looks stale or empty, message the admin — "please reset demo
+data for my@email" — they refresh it in a minute. Salespeople never need
+terminal commands, scripts, secret keys or status pages.
 
-   Windows PowerShell:
+## Admin only — seeding & clearing demo data
 
-   ```powershell
-   cd path\to\clinic-desk
-   $env:SUPABASE_SECRET_KEY = "sb_secret_..."
-   node scripts\reset-demo.mjs --apply
-   ```
+Only the owner / technical contact runs this; the secret key stays on their
+machine and is never shared. Check `/api/keepalive` returns `{"ok":true,...}`
+first; if not, restore the Supabase project (free plan pauses after ~a week of
+no activity). Then, in your own terminal:
 
-   (Use your own terminal; the secret key stays on your machine.)
+```bash
+cd clinic-desk
+SUPABASE_SECRET_KEY=sb_secret_... node scripts/reset-demo.mjs --apply
+```
 
-   Salespeople with their own demo account: add
-   `DEMO_EMAIL=salesperson@example.com` (bash) or
-   `$env:DEMO_EMAIL = "salesperson@example.com"` (PowerShell). Their account
-   must already exist on the site. See `docs/SALES-KIT.md`.
-3. Open https://clinic-desk-web.vercel.app in Chrome, sign in with the demo
-   account, and confirm the dashboard shows today's 5 appointments.
-4. Optional: keep a second tab open on the landing page
-   (https://clinic-desk-web.vercel.app, no login needed) for the visual
-   first impression — it has the pitch, features, pricing and FAQ a client
-   can read later.
+Windows PowerShell:
+
+```powershell
+cd path\to\clinic-desk
+$env:SUPABASE_SECRET_KEY = "sb_secret_..."
+node scripts\reset-demo.mjs --apply
+```
+
+Salespeople with their own demo account: add
+`DEMO_EMAIL=salesperson@example.com` (bash) or
+`$env:DEMO_EMAIL = "salesperson@example.com"` (PowerShell). Their account
+must already exist on the site. See `docs/SALES-KIT.md`.
 
 ## The story (say this first)
 
@@ -142,7 +149,9 @@ separately (never commit or paste them in docs/chat).
 
 ## After the demo
 
-- Run the reset script again (`--apply`) so the next demo starts clean.
+- Send the brochure PDF, walkthrough video and landing page link the same day.
+- If the demo data needs a refresh for the next call, ask the admin (see
+  "Admin only" above) — salespeople don't run any scripts.
 - If a real clinic signs up: send them the landing page, let them create
   their account from **Start free trial**, then walk through **Settings**,
   staff, and the first booking. The full checklist is in `docs/SALES-KIT.md`.
