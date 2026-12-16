@@ -72,7 +72,7 @@ revoke all on table public.platform_admins from anon, authenticated;
 -- The ClinicDesk operator. Add more admins with:
 --   insert into public.platform_admins (email) values (lower('someone@example.com'));
 insert into public.platform_admins (email)
-values (lower('gdkntuneer@gmail.com'))
+values (lower('worktuneer@gmail.com'))
 on conflict (email) do nothing;
 
 create or replace function public.is_platform_admin()

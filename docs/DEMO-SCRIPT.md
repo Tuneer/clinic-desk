@@ -48,7 +48,7 @@ for 10 years) and the patient/clinic emails are set to `DEMO_EMAIL`, so demo
 reminder emails arrive in that inbox. See `docs/SALES-KIT.md`.
 
 **Confirming a clinic's payment:** sign in at
-https://clinic-desk-web.vercel.app with **gdkntuneer@gmail.com** and open
+https://clinic-desk-web.vercel.app with **worktuneer@gmail.com** and open
 **/admin**. Match the clinic's UTR / transaction ID against the bank statement
 or the email they sent, then click **Approve & activate** (pick plan and
 months; renewals extend from the current expiry). You can also activate or
@@ -161,7 +161,7 @@ admin emails.
   history.
 - Say: "There's no payment gateway to fight with — the owner transfers
   directly to our account and submits the UTR here, or emails the screenshot
-  to gdkntuneer@gmail.com. We verify the transfer and the clinic activates
+  to worktuneer@gmail.com. We verify the transfer and the clinic activates
   with its new expiry date, usually the same day. 12 months costs 10 months'
   price, and prices exclude GST."
 - Mention what happens at the end: "If the trial or a plan ends, the clinic
@@ -186,7 +186,7 @@ admin emails.
 | "Can my receptionist use it?" | Yes — roles: Owner (settings, staff, billing, everything), Doctor, Receptionist. |
 | "Does it work offline / on phone?" | Android app covers patients, appointments and billing; web covers everything including visits, reports and printing. An iPhone/iPad app is in progress from the same Flutter codebase — say it is coming, not available. |
 | "What about GST?" | Add your GSTIN in Settings and set the default tax rate; invoices show tax split and print with GSTIN. Plan prices exclude GST; mention it when sending payment details for a GST invoice. |
-| "Price / how do we pay?" | 14-day free trial with every feature. After that: Solo ₹599 or Clinic ₹1,199 per clinic/month (GST extra), or Multi-clinic custom. Pay by bank transfer (NEFT/IMPS/UPI) to the account shown on the website / in Plan & billing, then submit the UTR in the app or email the screenshot to gdkntuneer@gmail.com. We activate the clinic as soon as the transfer is confirmed — usually the same day. 12 months costs 10 months' price. |
+| "Price / how do we pay?" | 14-day free trial with every feature. After that: Solo ₹599 or Clinic ₹1,199 per clinic/month (GST extra), or Multi-clinic custom. Pay by bank transfer (NEFT/IMPS/UPI) to the account shown on the website / in Plan & billing, then submit the UTR in the app or email the screenshot to worktuneer@gmail.com. We activate the clinic as soon as the transfer is confirmed — usually the same day. 12 months costs 10 months' price. |
 | "What happens after the 14-day trial?" | The clinic locks — all data is safe but read-only/blocked — and shows the Plan & billing screen (Android shows a renewal screen with bank details). Pay and it unlocks with every feature again. |
 | "Can I change plans later?" | Yes — renew or upgrade from Plan & billing; the new plan's expiry extends from your current expiry date. |
 
@@ -197,7 +197,7 @@ admin emails.
   "Admin only" above) — salespeople don't run any scripts.
 - When the clinic picks a plan: point them to the bank details on the landing
   page / in Plan & billing. They transfer and submit the UTR in the app (or
-  email the screenshot / transaction ID to gdkntuneer@gmail.com); the owner
+  email the screenshot / transaction ID to worktuneer@gmail.com); the owner
   verifies the transfer and approves the clinic in `/admin` the same day, then
   sends the GST receipt and books a 10-minute call to enter their first
   patients and staff.

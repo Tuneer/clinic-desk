@@ -108,7 +108,7 @@ const FAQS = [
   },
   {
     q: "How do I pay and activate my clinic?",
-    a: "Pay by bank transfer (NEFT, IMPS or UPI) to the account listed in the How to pay section, then submit the UTR / transaction ID in the app under Plan & billing → I've paid, or email your screenshot to gdkntuneer@gmail.com. We verify the transfer and activate your plan — usually within a few hours. Solo is ₹599/month, Clinic ₹1,199/month, Multi-clinic is custom; prices exclude GST and 12 months costs 10 months' price.",
+    a: "Pay by bank transfer (NEFT, IMPS or UPI) to the account listed in the How to pay section, then submit the UTR / transaction ID in the app under Plan & billing → I've paid, or email your screenshot to worktuneer@gmail.com. We verify the transfer and activate your plan — usually within a few hours. Solo is ₹599/month, Clinic ₹1,199/month, Multi-clinic is custom; prices exclude GST and 12 months costs 10 months' price.",
   },
   {
     q: "What happens when my trial or plan ends?",

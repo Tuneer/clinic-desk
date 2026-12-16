@@ -46,7 +46,7 @@ String fmtDayLabel(DateTime istDate) {
 /// Turns a PostgREST error into a message that makes sense to clinic staff.
 String dbErrorMessage(String? code, String message) {
   if (code == '42501') {
-    return 'Your clinic trial or plan has ended. Renew in Plan & billing on the web app, or email gdkntuneer@gmail.com, to continue.';
+    return 'Your clinic trial or plan has ended. Renew in Plan & billing on the web app, or email worktuneer@gmail.com, to continue.';
   }
   return message;
 }

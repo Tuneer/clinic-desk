@@ -50,7 +50,7 @@ clinic-desk/
   and payment history. When the trial or plan ends the clinic keeps its data
   but locks (all writes blocked by RLS) until it is activated again.
 - **Platform admin (`/admin`)** — console for the emails in
-  `public.platform_admins` (seeded with gdkntuneer@gmail.com): pending payment
+  `public.platform_admins` (seeded with worktuneer@gmail.com): pending payment
   submissions, one-click approve/activate for a plan and months, manual
   activate/renew, expire, and an audit trail of reviewed payments
 - **Landing page** — public page at `/` with features, pricing, a "How to pay"
@@ -68,7 +68,7 @@ node -v   # 20+
 
 ## Quick start
 
-1. Create the hosted Supabase project (see `docs/SETUP-SUPABASE.md`) with **gdkntuneer@gmail.com**.
+1. Create the hosted Supabase project (see `docs/SETUP-SUPABASE.md`) with **worktuneer@gmail.com**.
 2. Put the project URL and publishable key into `apps/web/.env.local` (copy `.env.local.example`). Add `SMTP_HOST`, `SMTP_PORT`, `SMTP_USER`, `SMTP_PASS` and `EMAIL_FROM` to enable email reminders (see Deployment).
 3. Apply migrations: `npx supabase login` → `npx supabase link --project-ref <ref>` → `npx supabase db push --remote` (CLI 3.x defaults `db push` to a local Docker stack unless `--remote` is passed).
 4. Web: `cd apps/web && npm install && npm run dev` → http://localhost:3000
@@ -124,7 +124,7 @@ bank details, contact email) and is enforced in Postgres (migration 0011):
 - New clinics start on a 14-day trial with full features (`create_clinic`).
 - Payment flow: the clinic owner transfers to the bank account shown on the
   landing page and `/plan`, then submits the UTR / transaction ID in
-  `/plan` → "I've paid" (or emails it to gdkntuneer@gmail.com). A platform
+  `/plan` → "I've paid" (or emails it to worktuneer@gmail.com). A platform
   admin signs in with an email listed in `public.platform_admins`, opens
   `/admin`, verifies the transfer, and approves it: the clinic becomes active
   for the chosen plan and months (extending from `paid_until` when renewing
@@ -174,9 +174,9 @@ project root. Production environment variables:
 - `NEXT_PUBLIC_SUPABASE_URL`
 - `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY`
 - `SMTP_HOST` (e.g. `smtp.gmail.com`), `SMTP_PORT` (`465`), `SMTP_USER`
-  (`gdkntuneer@gmail.com`), `SMTP_PASS` (a Google **App Password**, not the
+  (`worktuneer@gmail.com`), `SMTP_PASS` (a Google **App Password**, not the
   account password — server-only, never committed), `EMAIL_FROM`
-  (`ClinicDesk <gdkntuneer@gmail.com>`). Without these the Reminders page
+  (`ClinicDesk <worktuneer@gmail.com>`). Without these the Reminders page
   shows an "Email not configured" banner and sending is disabled.
 
 Email reminders are sent only by the web app (`apps/web/src/lib/email.ts`);

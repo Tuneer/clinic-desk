@@ -23,12 +23,12 @@ OPD, any clinic that runs on a paper appointment diary + billing book.
 - Invoices with line items, tax, part payments, dues, printable GSTIN invoice
 - Email reminders: queued automatically when you book for a patient with an email; outbox on the Reminders page sends due reminders or single ones and retries failures; cancelling an appointment cancels its pending reminder
 - Plans & billing: 14-day free trial with every feature and 2 staff accounts; Solo (₹599, 2 accounts), Clinic (₹1,199, 5 accounts), Multi-clinic (custom, unlimited). Bank transfer details, "I've paid" form with UTR, payment history; the clinic locks (data stays safe) when the trial/plan ends
-- Platform admin console (`/admin`, owner email gdkntuneer@gmail.com): confirm a bank transfer and activate/renew a clinic in one click
+- Platform admin console (`/admin`, owner email worktuneer@gmail.com): confirm a bank transfer and activate/renew a clinic in one click
 - Reports: collections today/this month by payment mode, billed, outstanding, recent payments
 - Settings + staff: clinic profile (incl. email), invoice prefix, default tax, reminder lead time, owner-managed staff roles with plan seat limits
 - Roles: Owner, Doctor, Receptionist — data isolated per clinic by row-level security
 - Android app: sign in, patients (with email), appointments (queue + booking + email reminder), billing (invoices, record payment); shows a renewal screen with bank details when the trial/plan ends
-- Landing page: features, pricing, "How to pay" bank details, FAQ, contact email (gdkntuneer@gmail.com)
+- Landing page: features, pricing, "How to pay" bank details, FAQ, contact email (worktuneer@gmail.com)
 
 **Not live yet (be honest — do not over-promise):**
 
@@ -62,7 +62,7 @@ The landing page and `/plan` page show the same plans from
   **Account number:** 10071139253 · **IFSC:** IDFB0041381.
   The clinic then submits the UTR / transaction ID in **Plan & billing → I've
   paid**, or emails the screenshot / transaction ID to
-  **gdkntuneer@gmail.com** with the clinic name. You verify the transfer in
+  **worktuneer@gmail.com** with the clinic name. You verify the transfer in
   your bank statement and approve it in `/admin` (plan + months) — the clinic
   activates immediately with an expiry date, and you send a GST invoice/receipt.
   Publish only those four bank fields; never share the PAN, addresses or phone
@@ -132,7 +132,7 @@ the secret key or any status URL.
 - **After the call:** send the landing page again; when the clinic picks a
   plan, point them to the bank details on the page or in **Plan & billing**.
   The clinic transfers and submits the UTR in the app (or emails the
-  screenshot / transaction ID to gdkntuneer@gmail.com); the owner verifies it
+  screenshot / transaction ID to worktuneer@gmail.com); the owner verifies it
   and approves the clinic in `/admin` the same day, then sends the GST
   invoice/receipt. Do not hand out the demo login.
 - **Their data:** the clinic adds patients and bookings in the app; offer a
@@ -151,8 +151,8 @@ Both PDFs are written to be shareable; neither contains logins or secrets.
    When they choose Solo / Clinic / Multi-clinic, they transfer to the bank
    details on the landing page / **Plan & billing** and submit the UTR in
    **Plan & billing → I've paid** (or email the screenshot / transaction ID
-   to gdkntuneer@gmail.com). You verify the transfer, open `/admin` with
-   gdkntuneer@gmail.com and approve the payment (plan + months) — the clinic
+   to worktuneer@gmail.com). You verify the transfer, open `/admin` with
+   worktuneer@gmail.com and approve the payment (plan + months) — the clinic
    activates immediately with an expiry date. Send the GST invoice/receipt and
    note the renewal date. Renewals extend from the current `paid_until`.
 3. **Clinic profile** — Settings → clinic name, phone, **email** (reply-to
@@ -174,7 +174,7 @@ Both PDFs are written to be shareable; neither contains logins or secrets.
 7. **Go-live checklist**
    - Move the Supabase project to a paid plan (free plan pauses after ~a week of inactivity and has 500 MB DB).
    - Turn on email confirmation and configure Supabase Auth SMTP so signup and password-reset emails deliver reliably (separate from the app's reminder SMTP).
-   - Confirm the reminder SMTP env vars in Vercel: `SMTP_HOST`, `SMTP_PORT`, `SMTP_USER`, `SMTP_PASS`, `EMAIL_FROM` (Gmail App Password for gdkntuneer@gmail.com, stored only in Vercel env — never in chat, docs or the repo). Without them the Reminders page shows "Email not configured".
+   - Confirm the reminder SMTP env vars in Vercel: `SMTP_HOST`, `SMTP_PORT`, `SMTP_USER`, `SMTP_PASS`, `EMAIL_FROM` (Gmail App Password for worktuneer@gmail.com, stored only in Vercel env — never in chat, docs or the repo). Without them the Reminders page shows "Email not configured".
    - Confirm the clinic's staff emails are added to patient records that should receive reminders (patients without an email are skipped).
    - Decide the clinic's privacy/consent wording for patient data (e.g. under India's DPDP Act); ClinicDesk isolates data per clinic but is not a compliance certification.
    - Save the clinic's Supabase project ref, database password and secret key in a password manager — never in the repo or chat.
@@ -191,5 +191,5 @@ Both PDFs are written to be shareable; neither contains logins or secrets.
 - The reset script is destructive — only run it against the demo project or a
   salesperson's dedicated demo account.
 - Platform admins are the emails in `public.platform_admins` (seeded with
-  gdkntuneer@gmail.com). Do not add salespeople or clients there — `/admin`
+  worktuneer@gmail.com). Do not add salespeople or clients there — `/admin`
   can activate any clinic.

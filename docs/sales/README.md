@@ -77,7 +77,7 @@ update `brochure.html` and `playbook.html` to match, then rebuild the PDFs.
   `docs/SALES-KIT.md`); salespeople never run scripts or handle keys.
 - Contact / buy path shown in the brochure, guide and video: pay by bank
   transfer to the account on the landing page / in Plan & billing, submit the
-  UTR in the app or email **gdkntuneer@gmail.com**; the owner activates the
+  UTR in the app or email **worktuneer@gmail.com**; the owner activates the
   clinic in `/admin` the same day. If that contact, the bank details or the
   pricing changes, update `brochure.html`, `playbook.html`, `cards/end.html`
   and `build.mjs`, then rebuild. Public bank fields only: account holder, bank,

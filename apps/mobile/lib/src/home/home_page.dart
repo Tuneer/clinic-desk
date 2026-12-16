@@ -349,7 +349,7 @@ class _LockedView extends StatelessWidget {
               ),
               const SizedBox(height: 12),
               Text(
-                "After transferring, submit the UTR / transaction ID in the web app under Plan & billing → I've paid, or email your screenshot to gdkntuneer@gmail.com with your clinic name. Your clinic unlocks as soon as the payment is confirmed — usually within a few hours.",
+                "After transferring, submit the UTR / transaction ID in the web app under Plan & billing → I've paid, or email your screenshot to worktuneer@gmail.com with your clinic name. Your clinic unlocks as soon as the payment is confirmed — usually within a few hours.",
                 style: TextStyle(color: scheme.onSurfaceVariant),
               ),
               const SizedBox(height: 12),

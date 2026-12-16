@@ -53,7 +53,7 @@ export const BANK = {
   ifsc: "IDFB0041381",
 };
 
-export const CONTACT_EMAIL = "gdkntuneer@gmail.com";
+export const CONTACT_EMAIL = "worktuneer@gmail.com";
 
 export function staffLimitFor(plan: string | null | undefined): number | null {
   if (plan === "clinic") return 5;

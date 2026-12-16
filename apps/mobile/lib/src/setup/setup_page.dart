@@ -53,7 +53,7 @@ class SetupPage extends StatelessWidget {
                   ),
                   const SizedBox(height: 16),
                   Text(
-                    'Create the hosted project with gdkntuneer@gmail.com — '
+                    'Create the hosted project with worktuneer@gmail.com — '
                     'see docs/SETUP-SUPABASE.md in the repo.',
                     textAlign: TextAlign.center,
                     style: TextStyle(color: scheme.onSurfaceVariant),

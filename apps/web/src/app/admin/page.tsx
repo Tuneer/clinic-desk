@@ -271,7 +271,7 @@ export default async function AdminPage({
           </h1>
           <p className="mt-1 text-sm text-slate-500">
             Confirm bank transfers and activate clinics. Match the UTR / transaction ID
-            against your bank statement or the email at gdkntuneer@gmail.com before approving.
+            against your bank statement or the email at worktuneer@gmail.com before approving.
           </p>
         </div>
 
