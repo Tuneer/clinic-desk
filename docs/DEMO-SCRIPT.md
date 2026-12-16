@@ -17,11 +17,26 @@ separately (never commit or paste them in docs/chat).
    SUPABASE_SECRET_KEY=sb_secret_... node scripts/reset-demo.mjs --apply
    ```
 
+   Windows PowerShell:
+
+   ```powershell
+   cd path\to\clinic-desk
+   $env:SUPABASE_SECRET_KEY = "sb_secret_..."
+   node scripts\reset-demo.mjs --apply
+   ```
+
    (Use your own terminal; the secret key stays on your machine.)
+
+   Salespeople with their own demo account: add
+   `DEMO_EMAIL=salesperson@example.com` (bash) or
+   `$env:DEMO_EMAIL = "salesperson@example.com"` (PowerShell). Their account
+   must already exist on the site. See `docs/SALES-KIT.md`.
 3. Open https://clinic-desk-web.vercel.app in Chrome, sign in with the demo
    account, and confirm the dashboard shows today's 5 appointments.
-4. Optional: keep a second tab open on the landing/login page for the visual
-   first impression.
+4. Optional: keep a second tab open on the landing page
+   (https://clinic-desk-web.vercel.app, no login needed) for the visual
+   first impression — it has the pitch, features, pricing and FAQ a client
+   can read later.
 
 ## The story (say this first)
 
@@ -128,5 +143,6 @@ separately (never commit or paste them in docs/chat).
 ## After the demo
 
 - Run the reset script again (`--apply`) so the next demo starts clean.
-- If a real clinic signs up: create their account from **Create account**,
-  fill **Settings**, add staff, and start booking.
+- If a real clinic signs up: send them the landing page, let them create
+  their account from **Start free trial**, then walk through **Settings**,
+  staff, and the first booking. The full checklist is in `docs/SALES-KIT.md`.

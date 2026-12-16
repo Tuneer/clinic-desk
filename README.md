@@ -18,7 +18,8 @@ clinic-desk/
 │   └── migrations/ 0001–0009 (run in order)
 ├── docs/
 │   ├── SETUP-SUPABASE.md   ← start here
-│   └── DEMO-SCRIPT.md      ← sales walkthrough
+│   ├── DEMO-SCRIPT.md      ← sales walkthrough
+│   └── SALES-KIT.md        ← pricing, demo logins, client onboarding
 └── README.md
 ```
 
@@ -38,6 +39,8 @@ clinic-desk/
   dues, recent payments
 - **Settings & staff** — clinic profile, invoice prefix, default tax rate,
   reminder lead time, owner-managed staff invites by email (migration 0009)
+- **Landing page** — public page at `/` with features, pricing, FAQ and
+  free-trial signup, safe to share with clients
 
 ## Prerequisites
 
@@ -56,6 +59,31 @@ node -v   # 20+
 3. Apply migrations: `npx supabase login` → `npx supabase link --project-ref <ref>` → `npx supabase db push`.
 4. Web: `cd apps/web && npm install && npm run dev` → http://localhost:3000
 5. Mobile: `cd apps/mobile && flutter run --dart-define=SUPABASE_URL=... --dart-define=SUPABASE_PUBLISHABLE_KEY=...`
+
+### Windows
+
+The repo is cross-platform — Next.js, Flutter and the Node scripts run the same
+on Windows. Mac paths only exist in gitignored generated files
+(`apps/mobile/android/local.properties`, `apps/mobile/ios/Flutter/*`,
+`.flutter-plugins-dependencies`), which are recreated automatically by
+`flutter pub get` / `flutter run` on Windows.
+
+In PowerShell use these equivalents for the shell snippets in this README:
+
+```powershell
+# Flutter (install the SDK once, e.g. C:\src\flutter, and add its bin to PATH)
+flutter doctor
+cd apps\web
+copy .env.local.example .env.local
+npm install
+npm run dev
+
+# reset demo data
+$env:SUPABASE_SECRET_KEY = "sb_secret_..."
+node scripts\reset-demo.mjs --apply
+```
+
+Vercel/Supabase CLI commands are identical across macOS and Windows.
 
 ## Conventions
 
@@ -76,11 +104,21 @@ node scripts/reset-demo.mjs
 
 # wipe and reseed (needs the secret key; never commit it)
 SUPABASE_SECRET_KEY=sb_secret_... node scripts/reset-demo.mjs --apply
+
+# Windows PowerShell
+$env:SUPABASE_SECRET_KEY = "sb_secret_..."
+node scripts\reset-demo.mjs --apply
+
+# seed a salesperson's own demo account (auth user must exist first)
+SUPABASE_SECRET_KEY=sb_secret_... DEMO_EMAIL=salesperson@example.com node scripts/reset-demo.mjs --apply
 ```
 
 The secret key lives in the Supabase dashboard under Project Settings → API
 keys. The script deletes every clinic owned by the demo user, so only use it
 against the demo project.
+
+Sales pricing, per-salesperson demo logins and the client onboarding checklist
+are in `docs/SALES-KIT.md`.
 
 ## Deployment
 

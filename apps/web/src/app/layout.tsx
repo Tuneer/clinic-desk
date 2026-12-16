@@ -9,8 +9,16 @@ const inter = Inter({
 });
 
 export const metadata: Metadata = {
-  title: "ClinicDesk",
-  description: "Front desk, billing and reminders for small clinics.",
+  title: "ClinicDesk — Front desk, billing and reminders for small clinics",
+  description:
+    "Patients, appointments, visit notes with printable prescriptions, GST-ready billing, reminders and reports for small clinics. Web and Android.",
+  openGraph: {
+    title: "ClinicDesk",
+    description:
+      "Front desk, billing and reminders for small clinics. Web and Android.",
+    siteName: "ClinicDesk",
+    type: "website",
+  },
 };
 
 export default function RootLayout({

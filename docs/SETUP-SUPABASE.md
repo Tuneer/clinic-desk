@@ -31,16 +31,20 @@ The **secret key** (`sb_secret_…`, older name "service_role") must never appea
 ## 3. Wire the web app
 
 ```bash
-cd /Users/pankaj/Desktop/Tuneer/clinic-desk/apps/web
+cd clinic-desk/apps/web
 cp .env.local.example .env.local
 ```
+
+Windows PowerShell: `cd path\to\clinic-desk\apps\web` then `copy .env.local.example .env.local`.
 
 Fill in `NEXT_PUBLIC_SUPABASE_URL` and `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY`, then:
 
 ```bash
-source ~/.nvm/nvm.sh && nvm use 22
+npm install
 npm run dev
 ```
+
+(Node 20+ is enough; if you use nvm on macOS/Linux run `source ~/.nvm/nvm.sh && nvm use 22` first.)
 
 Open http://localhost:3000 — you should get the ClinicDesk sign-in screen.
 
@@ -63,12 +67,14 @@ Authentication → Sign In / Providers → **Email**: enabled.
 Run in the repo root. The `login` and `link` steps are interactive and must be run by you in your own terminal:
 
 ```bash
-cd /Users/pankaj/Desktop/Tuneer/clinic-desk
+cd clinic-desk
 npx supabase init                 # creates supabase/config.toml (answer "n" to VS Code settings)
 npx supabase login                # opens the browser — authorize with gdkntuneer@gmail.com
 npx supabase link --project-ref <ref>   # <ref> = the subdomain in your project URL; paste DB password at the prompt
-npx supabase db push              # applies 0001 → 0008 in order
+npx supabase db push              # applies 0001 → 0009 in order
 ```
+
+(On Windows use `cd path\to\clinic-desk`; the `npx` commands are identical.)
 
 After linking, tell me and I can run `db push` and future migrations from my side without touching your password.
 
@@ -85,6 +91,7 @@ supabase/migrations/0001_init.sql
 0006_functions.sql
 0007_rls.sql
 0008_storage.sql
+0009_staff.sql
 ```
 
 Do not re-run `0001` — it creates enum types and will error on the second run.
@@ -108,13 +115,19 @@ Every row must show `true`. `clinic_counters` intentionally has no policies (fun
 ## 7. Run the Flutter app
 
 ```bash
-export PATH="$HOME/Desktop/flutter/bin:$PATH"
-cd /Users/pankaj/Desktop/Tuneer/clinic-desk/apps/mobile
+# Make sure `flutter` is on PATH (on macOS here it lives in ~/Desktop/flutter/bin)
+cd clinic-desk/apps/mobile
+flutter pub get
 flutter devices          # pick your emulator or phone
 flutter run \
   --dart-define=SUPABASE_URL=https://<ref>.supabase.co \
   --dart-define=SUPABASE_PUBLISHABLE_KEY=<publishable-key>
 ```
+
+On Windows this is the same: install Flutter (e.g. `C:\src\flutter`), add
+`C:\src\flutter\bin` to PATH, then run the same commands from PowerShell. The
+Mac-generated files under `android/local.properties` and `ios/Flutter/` are
+gitignored and recreated for the local SDK automatically.
 
 Without the defines the app shows a setup screen instead of crashing.
 
@@ -134,6 +147,6 @@ Without the defines the app shows a setup screen instead of crashing.
 
 ## 10. Next steps once connected
 
-1. Seed a demo clinic and 20 patients (script to be added) so screens have realistic data.
-2. Patients module (list, search, create, CSV import) on web + Flutter.
-3. Two-account tenant-isolation test script.
+1. Seed the demo clinic: `node scripts/reset-demo.mjs` (dry run) then `--apply` with `SUPABASE_SECRET_KEY` set — seeds the "Asha Family Clinic" demo (patients, appointments, invoices, visits, reminders).
+2. Two-account tenant-isolation test script.
+3. See `docs/SALES-KIT.md` for pricing, per-salesperson demo logins and the client onboarding checklist.
