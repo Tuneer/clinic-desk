@@ -141,7 +141,7 @@ export default async function InvoicePage({
       supabase
         .from("invoices")
         .select(
-          "id, invoice_no, status, subtotal, tax_rate, tax_amount, total, amount_paid, issued_at, patients(full_name, phone)",
+          "id, invoice_no, status, subtotal, tax_rate, tax_amount, total, amount_paid, issued_at, patients!invoices_patient_id_fkey(full_name, phone)",
         )
         .eq("id", id)
         .eq("clinic_id", membership.clinic_id)

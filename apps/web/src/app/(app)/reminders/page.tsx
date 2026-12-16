@@ -142,7 +142,7 @@ export default async function RemindersPage({
   const { data: reminderData } = await supabase
     .from("reminders")
     .select(
-      "id, channel, recipient_phone, template_key, payload, scheduled_at, status, attempts, provider_message_id, sent_at, last_error, appointments(scheduled_at, status)",
+      "id, channel, recipient_phone, template_key, payload, scheduled_at, status, attempts, provider_message_id, sent_at, last_error, appointments!reminders_appointment_id_fkey(scheduled_at, status)",
     )
     .eq("clinic_id", clinicId)
     .order("created_at", { ascending: false })

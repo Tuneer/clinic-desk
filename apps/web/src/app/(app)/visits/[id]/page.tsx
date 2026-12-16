@@ -78,7 +78,7 @@ export default async function VisitPage({
     supabase
       .from("visits")
       .select(
-        "id, patient_id, visited_at, chief_complaint, examination, diagnosis, advice, follow_up_date, doctor:profiles!visits_doctor_id_fkey(full_name), patients(id, full_name, phone, gender, dob)",
+        "id, patient_id, visited_at, chief_complaint, examination, diagnosis, advice, follow_up_date, doctor:profiles!visits_doctor_id_fkey(full_name), patients!visits_patient_id_fkey(id, full_name, phone, gender, dob)",
       )
       .eq("id", id)
       .eq("clinic_id", membership.clinic_id)

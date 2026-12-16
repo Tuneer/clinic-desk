@@ -50,7 +50,7 @@ export default async function BillingPage() {
     await Promise.all([
       supabase
         .from("invoices")
-        .select("id, invoice_no, status, total, amount_paid, issued_at, patients(full_name)")
+        .select("id, invoice_no, status, total, amount_paid, issued_at, patients!invoices_patient_id_fkey(full_name)")
         .eq("clinic_id", clinicId)
         .order("issued_at", { ascending: false })
         .limit(50),

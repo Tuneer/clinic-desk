@@ -96,7 +96,7 @@ export default async function DashboardPage() {
         .is("archived_at", null),
       supabase
         .from("appointments")
-        .select("id, scheduled_at, status, reason, patients(full_name)")
+        .select("id, scheduled_at, status, reason, patients!appointments_patient_id_fkey(full_name)")
         .eq("clinic_id", membership.clinic_id)
         .gte("scheduled_at", dayStart.toISOString())
         .lt("scheduled_at", dayEnd.toISOString())

@@ -190,7 +190,7 @@ export default async function AppointmentsPage({
     supabase
       .from("appointments")
       .select(
-        "id, patient_id, scheduled_at, duration_minutes, status, reason, patients(full_name, phone), doctor:profiles!appointments_doctor_id_fkey(full_name)",
+        "id, patient_id, scheduled_at, duration_minutes, status, reason, patients!appointments_patient_id_fkey(full_name, phone), doctor:profiles!appointments_doctor_id_fkey(full_name)",
       )
       .eq("clinic_id", membership.clinic_id)
       .gte("scheduled_at", start.toISOString())

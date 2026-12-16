@@ -79,14 +79,14 @@ export default async function ReportsPage() {
   ] = await Promise.all([
     supabase
       .from("payments")
-      .select("id, amount, method, paid_at, invoices(invoice_no, patients(full_name))")
+      .select("id, amount, method, paid_at, invoices(invoice_no, patients!invoices_patient_id_fkey(full_name))")
       .eq("clinic_id", clinicId)
       .gte("paid_at", monthStart.toISOString())
       .order("paid_at", { ascending: false })
       .limit(1000),
     supabase
       .from("invoices")
-      .select("id, invoice_no, status, total, amount_paid, issued_at, patients(full_name, phone)")
+      .select("id, invoice_no, status, total, amount_paid, issued_at, patients!invoices_patient_id_fkey(full_name, phone)")
       .eq("clinic_id", clinicId)
       .in("status", ["unpaid", "partial"])
       .order("issued_at", { ascending: true }),
