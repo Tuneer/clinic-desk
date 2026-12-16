@@ -67,7 +67,7 @@ class _AppointmentsPageState extends State<AppointmentsPage> {
           .order('scheduled_at'),
       client
           .from('patients')
-          .select('id, full_name, phone')
+          .select('id, full_name, phone, email')
           .eq('clinic_id', clinicId)
           .filter('archived_at', 'is', null)
           .order('full_name')
@@ -123,21 +123,29 @@ class _AppointmentsPageState extends State<AppointmentsPage> {
       _reload();
       messenger.showSnackBar(SnackBar(content: Text('Appointment $label')));
     } on PostgrestException catch (e) {
-      messenger.showSnackBar(SnackBar(content: Text(e.message)));
+      messenger.showSnackBar(
+        SnackBar(content: Text(dbErrorMessage(e.code, e.message))),
+      );
     }
   }
 
   Future<void> _showBookSheet(_AppointmentsData data) async {
     final messenger = ScaffoldMessenger.of(context);
-    final booked = await showModalBottomSheet<bool>(
+    final reminderQueued = await showModalBottomSheet<bool>(
       context: context,
       isScrollControlled: true,
       builder: (context) => _BookSheet(day: _day, data: data),
     );
-    if (booked == true) {
+    if (reminderQueued != null) {
       _reload();
       messenger.showSnackBar(
-        const SnackBar(content: Text('Appointment booked · reminder queued')),
+        SnackBar(
+          content: Text(
+            reminderQueued
+                ? 'Appointment booked · email reminder queued'
+                : 'Appointment booked · add an email to send a reminder',
+          ),
+        ),
       );
     }
   }
@@ -512,22 +520,24 @@ class _BookSheetState extends State<_BookSheet> {
 
       final patient = widget.data.patients
           .firstWhere((p) => p['id'] == _patientId);
+      final email = ((patient['email'] as String?) ?? '').trim();
       final phone = patient['phone'] as String?;
-      if (phone != null && phone.isNotEmpty) {
-        final dueAt = DateTime.fromMillisecondsSinceEpoch(
-          scheduled.millisecondsSinceEpoch -
-              widget.data.reminderHours * 3600000 <
-              DateTime.now().millisecondsSinceEpoch
-              ? DateTime.now().millisecondsSinceEpoch
-              : scheduled.millisecondsSinceEpoch -
-                  widget.data.reminderHours * 3600000,
-        );
+      var reminderQueued = false;
+      if (email.isNotEmpty) {
+        final dueAtMs = scheduled.millisecondsSinceEpoch -
+                widget.data.reminderHours * 3600000 <
+                DateTime.now().millisecondsSinceEpoch
+            ? DateTime.now().millisecondsSinceEpoch
+            : scheduled.millisecondsSinceEpoch -
+                widget.data.reminderHours * 3600000;
+        final dueAt = DateTime.fromMillisecondsSinceEpoch(dueAtMs).toUtc();
         final timeLabel = fmtTimeIst(scheduled);
         final dateLabel = fmtDateIst(scheduled);
         await client.from('reminders').insert({
           'clinic_id': widget.data.clinicId,
           'appointment_id': inserted['id'],
-          'channel': 'whatsapp',
+          'channel': 'email',
+          'recipient_email': email,
           'recipient_phone': phone,
           'template_key': 'appointment_reminder',
           'payload': {
@@ -536,13 +546,16 @@ class _BookSheetState extends State<_BookSheet> {
             'message':
                 'Hi ${patient['full_name']}, this is a reminder for your appointment at ${widget.data.clinicName} on $dateLabel at $timeLabel. Reply to reschedule.',
           },
-          'scheduled_at': dueAt.toUtc().toIso8601String(),
+          'scheduled_at': dueAt.toIso8601String(),
           'status': 'pending',
         });
+        reminderQueued = true;
       }
-      if (mounted) Navigator.of(context).pop(true);
+      if (mounted) Navigator.of(context).pop(reminderQueued);
     } on PostgrestException catch (e) {
-      messenger.showSnackBar(SnackBar(content: Text(e.message)));
+      messenger.showSnackBar(
+        SnackBar(content: Text(dbErrorMessage(e.code, e.message))),
+      );
     } on StateError catch (e) {
       messenger.showSnackBar(SnackBar(content: Text(e.message)));
     } finally {
@@ -553,6 +566,13 @@ class _BookSheetState extends State<_BookSheet> {
   @override
   Widget build(BuildContext context) {
     final bottom = MediaQuery.viewInsetsOf(context).bottom;
+    final selected = _patientId == null
+        ? const <Map<String, dynamic>>[]
+        : widget.data.patients
+            .where((p) => p['id'] == _patientId)
+            .toList();
+    final selectedHasEmail = selected.isNotEmpty &&
+        (((selected.first['email'] as String?) ?? '').trim().isNotEmpty);
     return Padding(
       padding: EdgeInsets.fromLTRB(20, 20, 20, 20 + bottom),
       child: SingleChildScrollView(
@@ -592,6 +612,16 @@ class _BookSheetState extends State<_BookSheet> {
                   .toList(),
               onChanged: (v) => setState(() => _patientId = v),
             ),
+            if (_patientId != null && !selectedHasEmail) ...[
+              const SizedBox(height: 6),
+              Text(
+                'No email on file for this patient — no reminder will be sent. Add their email on the web app to enable reminders.',
+                style: TextStyle(
+                  fontSize: 12,
+                  color: Theme.of(context).colorScheme.error,
+                ),
+              ),
+            ],
             const SizedBox(height: 12),
             Row(
               children: [

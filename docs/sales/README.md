@@ -65,16 +65,23 @@ update `brochure.html` and `playbook.html` to match, then rebuild the PDFs.
 
 ## Notes
 
-- The video says explicitly that reminder sending is simulated in demo mode;
-  do not edit that out — the honesty rules depend on it.
+- The video says explicitly that reminder emails are sent when you click "Send
+  due reminders" (there is no background scheduler yet) and that patients
+  without an email on file are skipped; do not edit that out — the honesty
+  rules depend on it. Likewise it says iPhone is coming, plan payment is by
+  bank transfer + manual confirmation, and there is no Play Store listing.
 - Both PDFs and the video are written to be read by clients *and* salespeople.
   Neither PDF contains logins, keys or terminal commands.
 - Salespeople only need the site URL and their own demo login. Seeding and
   resetting demo data is done by the owner (`DEMO_EMAIL` + reset script in
   `docs/SALES-KIT.md`); salespeople never run scripts or handle keys.
-- Contact / buy path shown in the brochure, guide and video: reply to the
-  WhatsApp message the file was sent on, or email **gdkntuneer@gmail.com**.
-  If that contact or the pricing changes, update `brochure.html`,
-  `playbook.html` and `cards/end.html`, then rebuild.
-- No passwords, Supabase secret keys or demo logins appear anywhere in these
-  files. Keep it that way when editing.
+- Contact / buy path shown in the brochure, guide and video: pay by bank
+  transfer to the account on the landing page / in Plan & billing, submit the
+  UTR in the app or email **gdkntuneer@gmail.com**; the owner activates the
+  clinic in `/admin` the same day. If that contact, the bank details or the
+  pricing changes, update `brochure.html`, `playbook.html`, `cards/end.html`
+  and `build.mjs`, then rebuild. Public bank fields only: account holder, bank,
+  account number and IFSC (never the PAN, addresses or phone numbers printed
+  on the bank PDF).
+- No passwords, Supabase secret keys, Gmail App Passwords or demo logins
+  appear anywhere in these files. Keep it that way when editing.

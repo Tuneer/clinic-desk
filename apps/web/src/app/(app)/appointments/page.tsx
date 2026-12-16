@@ -96,14 +96,14 @@ async function bookAppointment(formData: FormData) {
       .single(),
     supabase
       .from("patients")
-      .select("full_name, phone")
+      .select("full_name, phone, email")
       .eq("id", patientId)
       .eq("clinic_id", membership.clinic_id)
       .maybeSingle(),
   ]);
   if (error || !inserted) redirect(`/appointments?d=${day}&error=save`);
 
-  if (patient?.phone) {
+  if (patient?.email) {
     const clinic = membership.clinics;
     const hours = clinic?.reminder_hours_before ?? 24;
     const dueAt = new Date(
@@ -124,7 +124,8 @@ async function bookAppointment(formData: FormData) {
     const { error: reminderError } = await supabase.from("reminders").insert({
       clinic_id: membership.clinic_id,
       appointment_id: inserted.id,
-      channel: "whatsapp",
+      channel: "email",
+      recipient_email: patient.email,
       recipient_phone: patient.phone,
       template_key: "appointment_reminder",
       payload: {
@@ -198,7 +199,7 @@ export default async function AppointmentsPage({
       .order("scheduled_at"),
     supabase
       .from("patients")
-      .select("id, full_name, phone")
+      .select("id, full_name, phone, email")
       .eq("clinic_id", membership.clinic_id)
       .is("archived_at", null)
       .order("full_name")
@@ -207,7 +208,7 @@ export default async function AppointmentsPage({
 
   const appointments = (apptData as unknown as AppointmentRow[] | null) ?? [];
   const patients =
-    (patientData as { id: string; full_name: string; phone: string }[] | null) ??
+    (patientData as { id: string; full_name: string; phone: string; email: string | null }[] | null) ??
     [];
 
   const prefillId = params.patient ?? "";
@@ -215,11 +216,12 @@ export default async function AppointmentsPage({
   if (prefillId && !prefillPatient) {
     const { data } = await supabase
       .from("patients")
-      .select("id, full_name, phone")
+      .select("id, full_name, phone, email")
       .eq("clinic_id", membership.clinic_id)
       .eq("id", prefillId)
       .maybeSingle();
-    prefillPatient = (data as { id: string; full_name: string; phone: string } | null) ?? null;
+    prefillPatient =
+      (data as { id: string; full_name: string; phone: string; email: string | null } | null) ?? null;
   }
   const patientOptions = prefillPatient
     ? [prefillPatient, ...patients.filter((p) => p.id !== prefillPatient.id)]
@@ -414,6 +416,10 @@ export default async function AppointmentsPage({
                     </option>
                   ))}
                 </select>
+                <span className="mt-1.5 block text-xs text-slate-400">
+                  The reminder is emailed to the patient&apos;s email address. Patients without an
+                  email on file won&apos;t get a reminder.
+                </span>
               </label>
               <div className="grid grid-cols-2 gap-3">
                 <label className="block">

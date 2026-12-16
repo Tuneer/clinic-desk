@@ -43,6 +43,14 @@ String fmtDayLabel(DateTime istDate) {
   return '$weekday, ${istDate.day} ${_monthsShort[istDate.month - 1]} ${istDate.year}';
 }
 
+/// Turns a PostgREST error into a message that makes sense to clinic staff.
+String dbErrorMessage(String? code, String message) {
+  if (code == '42501') {
+    return 'Your clinic trial or plan has ended. Renew in Plan & billing on the web app, or email gdkntuneer@gmail.com, to continue.';
+  }
+  return message;
+}
+
 String inr(num value) {
   final fixed = value % 1 == 0 ? value.toStringAsFixed(0) : value.toStringAsFixed(2);
   final parts = fixed.split('.');

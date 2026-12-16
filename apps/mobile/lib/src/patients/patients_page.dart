@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
+import '../format.dart';
+
 class _PatientsData {
   const _PatientsData({required this.clinicName, required this.patients});
 
@@ -47,7 +49,7 @@ class _PatientsPageState extends State<PatientsPage> {
 
     final rows = await client
         .from('patients')
-        .select('id, full_name, phone, gender')
+        .select('id, full_name, phone, email, gender')
         .eq('clinic_id', member['clinic_id'] as String)
         .filter('archived_at', 'is', null)
         .order('full_name')
@@ -108,7 +110,8 @@ class _PatientsPageState extends State<PatientsPage> {
               : data.patients
                   .where((p) =>
                       (p['full_name'] as String).toLowerCase().contains(q) ||
-                      (p['phone'] as String).contains(q))
+                      (p['phone'] as String).contains(q) ||
+                      ((p['email'] as String?) ?? '').toLowerCase().contains(q))
                   .toList();
 
           return Column(
@@ -119,7 +122,7 @@ class _PatientsPageState extends State<PatientsPage> {
                   controller: _search,
                   onChanged: (v) => setState(() => _query = v),
                   decoration: InputDecoration(
-                    hintText: 'Search name or phone',
+                    hintText: 'Search name, phone or email',
                     prefixIcon: const Icon(Icons.search),
                     suffixIcon: _query.isEmpty
                         ? null
@@ -151,6 +154,7 @@ class _PatientsPageState extends State<PatientsPage> {
                         itemBuilder: (context, i) {
                           final p = patients[i];
                           final gender = p['gender'] as String?;
+                          final email = (p['email'] as String?) ?? '';
                           return Card(
                             margin: const EdgeInsets.only(bottom: 8),
                             child: ListTile(
@@ -161,8 +165,11 @@ class _PatientsPageState extends State<PatientsPage> {
                               ),
                               title: Text(p['full_name'] as String),
                               subtitle: Text(
-                                [p['phone'] as String, ?gender]
-                                    .join(' · '),
+                                [
+                                  p['phone'] as String,
+                                  if (email.isNotEmpty) email,
+                                  ?gender,
+                                ].join(' · '),
                               ),
                             ),
                           );
@@ -188,6 +195,7 @@ class _AddPatientSheetState extends State<_AddPatientSheet> {
   final _formKey = GlobalKey<FormState>();
   final _name = TextEditingController();
   final _phone = TextEditingController();
+  final _email = TextEditingController();
   final _notes = TextEditingController();
   String? _gender;
   bool _saving = false;
@@ -196,6 +204,7 @@ class _AddPatientSheetState extends State<_AddPatientSheet> {
   void dispose() {
     _name.dispose();
     _phone.dispose();
+    _email.dispose();
     _notes.dispose();
     super.dispose();
   }
@@ -217,10 +226,12 @@ class _AddPatientSheetState extends State<_AddPatientSheet> {
       if (member == null) throw StateError('Create a clinic first');
 
       final notes = _notes.text.trim();
+      final email = _email.text.trim().toLowerCase();
       await client.from('patients').insert({
         'clinic_id': member['clinic_id'] as String,
         'full_name': _name.text.trim(),
         'phone': _phone.text.trim(),
+        'email': email.isEmpty ? null : email,
         'gender': _gender,
         'notes': notes.isEmpty ? null : notes,
         'created_by': user.id,
@@ -228,8 +239,9 @@ class _AddPatientSheetState extends State<_AddPatientSheet> {
       if (mounted) Navigator.of(context).pop(true);
     } on PostgrestException catch (e) {
       if (mounted) {
-        ScaffoldMessenger.of(context)
-            .showSnackBar(SnackBar(content: Text(e.message)));
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text(dbErrorMessage(e.code, e.message))),
+        );
       }
     } finally {
       if (mounted) setState(() => _saving = false);
@@ -269,6 +281,23 @@ class _AddPatientSheetState extends State<_AddPatientSheet> {
               decoration: const InputDecoration(labelText: 'Phone *'),
               validator: (v) =>
                   (v == null || v.trim().isEmpty) ? 'Enter a phone' : null,
+            ),
+            const SizedBox(height: 12),
+            TextFormField(
+              controller: _email,
+              keyboardType: TextInputType.emailAddress,
+              autocorrect: false,
+              decoration: const InputDecoration(
+                labelText: 'Email',
+                helperText: 'Used to send appointment reminders',
+              ),
+              validator: (v) {
+                final s = (v ?? '').trim();
+                if (s.isEmpty) return null;
+                final ok =
+                    RegExp(r'^[^\s@]+@[^\s@]+\.[^\s@]+$').hasMatch(s);
+                return ok ? null : 'Enter a valid email';
+              },
             ),
             const SizedBox(height: 12),
             DropdownButtonFormField<String>(

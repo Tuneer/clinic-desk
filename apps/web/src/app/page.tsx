@@ -12,6 +12,7 @@ import {
   IconUsers,
 } from "@/components/icons";
 import { createClient } from "@/lib/supabase/server";
+import { BANK, CONTACT_EMAIL, PLANS } from "@/lib/plan";
 
 const FEATURES = [
   {
@@ -36,7 +37,7 @@ const FEATURES = [
   },
   {
     title: "Reminders on autopilot",
-    body: "Booking an appointment queues a WhatsApp reminder. Cancelling the visit cancels the reminder.",
+    body: "Booking an appointment emails the patient a reminder on your schedule. Cancelling the visit cancels the reminder.",
     icon: <IconBell className="size-5" />,
   },
   {
@@ -51,7 +52,7 @@ const FEATURES = [
   },
   {
     title: "Web and Android",
-    body: "Reception works on the desktop browser; doctors and billing work on the Android app with the same login.",
+    body: "Reception works on the desktop browser; doctors and billing work on the Android app with the same login. iPhone app coming soon.",
     icon: <IconStethoscope className="size-5" />,
   },
 ];
@@ -60,7 +61,7 @@ const DAY = [
   {
     time: "08:45",
     title: "Patient books a slot",
-    body: "The reminder is queued automatically with the clinic's lead time.",
+    body: "An email reminder is queued automatically with the clinic's lead time.",
   },
   {
     time: "09:30",
@@ -84,41 +85,14 @@ const DAY = [
   },
 ];
 
-const PLANS = [
-  {
-    name: "Solo",
-    price: "₹599",
-    period: "per clinic / month",
-    note: "For a single-doctor clinic.",
-    features: ["1 doctor + 1 front desk", "Patients, appointments, visits", "Invoices, dues and reports", "Web + Android"],
-    highlight: false,
-  },
-  {
-    name: "Clinic",
-    price: "₹1,199",
-    period: "per clinic / month",
-    note: "For growing clinics with a team.",
-    features: ["Up to 5 staff accounts", "Roles for doctor & receptionist", "Printable prescriptions & GST invoices", "Reminder queue (live WhatsApp/SMS add-on)"],
-    highlight: true,
-  },
-  {
-    name: "Multi-clinic",
-    price: "Custom",
-    period: "talk to us",
-    note: "For clinics with multiple branches.",
-    features: ["Unlimited staff accounts", "Priority onboarding & training", "Data import assistance", "Annual billing"],
-    highlight: false,
-  },
-];
-
 const FAQS = [
   {
     q: "Is my clinic's data separate from other clinics?",
     a: "Yes. Every table carries the clinic id and row-level security in the database prevents any clinic from reading another clinic's data.",
   },
   {
-    q: "Do WhatsApp reminders really send?",
-    a: "The reminder queue is live. Sending is simulated until a WhatsApp Business or SMS provider is connected for your account — the queue and message preview are exactly what will be sent.",
+    q: "How do appointment reminders work?",
+    a: "When you book an appointment for a patient with an email address, a reminder email is queued automatically — 24 hours before by default, or your chosen lead time in Settings. Press 'Send due reminders' on the Reminders page and every due reminder is emailed; you can also send or retry any reminder individually. Cancelling the visit cancels the pending reminder.",
   },
   {
     q: "Does it handle GST?",
@@ -130,7 +104,19 @@ const FAQS = [
   },
   {
     q: "Can I try it before paying?",
-    a: "Yes. Create an account, set up your clinic in under a minute, and start booking appointments right away.",
+    a: "Yes. Every new clinic starts with a 14-day free trial with every feature unlocked and up to 2 staff accounts — no card needed. If you don't upgrade, your data stays safe and the clinic simply locks until you choose a plan.",
+  },
+  {
+    q: "How do I pay and activate my clinic?",
+    a: "Pay by bank transfer (NEFT, IMPS or UPI) to the account listed in the How to pay section, then submit the UTR / transaction ID in the app under Plan & billing → I've paid, or email your screenshot to gdkntuneer@gmail.com. We verify the transfer and activate your plan — usually within a few hours. Solo is ₹599/month, Clinic ₹1,199/month, Multi-clinic is custom; prices exclude GST and 12 months costs 10 months' price.",
+  },
+  {
+    q: "What happens when my trial or plan ends?",
+    a: "Your clinic locks — your records stay safe but can't be changed — until you renew. The moment payment is confirmed, everything unlocks again with the features of your new plan.",
+  },
+  {
+    q: "Do I need to install anything?",
+    a: "No. Reception runs in the browser on any desktop. Doctors and billing can also use the Android app with the same login. An iPhone app is coming soon; the web app already works in the phone browser.",
   },
 ];
 
@@ -156,6 +142,7 @@ export default async function Home() {
             <a href="#features" className="hover:text-ink-900">Features</a>
             <a href="#how" className="hover:text-ink-900">How it works</a>
             <a href="#pricing" className="hover:text-ink-900">Pricing</a>
+            <a href="#pay" className="hover:text-ink-900">How to pay</a>
             <a href="#faq" className="hover:text-ink-900">FAQ</a>
           </nav>
           <div className="flex items-center gap-2">
@@ -177,8 +164,8 @@ export default async function Home() {
           </h1>
           <p className="mt-5 max-w-xl text-base leading-relaxed text-ink-500">
             ClinicDesk brings patients, appointments, visit notes with
-            prescriptions, billing with dues, and reminders into one place for
-            small clinics. Reception on the web, doctors on Android — no
+            prescriptions, billing with dues, and email reminders into one place
+            for small clinics. Reception on the web, doctors on Android — no
             training needed.
           </p>
           <div className="mt-8 flex flex-wrap items-center gap-3">
@@ -190,7 +177,7 @@ export default async function Home() {
             </a>
           </div>
           <ul className="mt-8 flex flex-wrap gap-x-6 gap-y-2 text-sm text-slate-600">
-            {["Free trial", "No card needed to start", "Works on web + Android"].map(
+            {["14-day free trial", "No card needed to start", "Web + Android"].map(
               (item) => (
                 <li key={item} className="flex items-center gap-2">
                   <span className="grid size-5 place-items-center rounded-full bg-brand-100 text-brand-700">
@@ -336,7 +323,8 @@ export default async function Home() {
               Simple pricing per clinic.
             </h2>
             <p className="mt-3 text-base text-ink-500">
-              Start on a free trial. Upgrade when the whole clinic is on board.
+              Start with a 14-day free trial with every feature unlocked. Upgrade
+              when the whole clinic is on board.
             </p>
           </div>
           <div className="mt-10 grid gap-5 lg:grid-cols-3">
@@ -380,47 +368,146 @@ export default async function Home() {
             ))}
           </div>
           <p className="mt-6 text-center text-xs text-slate-400">
-            Prices exclude applicable taxes.
+            Prices exclude applicable taxes. 12 months costs 10 months&apos; price.
           </p>
         </div>
       </section>
 
-      <section id="faq" className="mx-auto max-w-4xl px-5 py-16 lg:py-20">
-        <div className="text-center">
-          <p className="eyebrow">FAQ</p>
+      <section id="pay" className="mx-auto max-w-6xl px-5 py-16 lg:py-20">
+        <div className="mx-auto max-w-2xl text-center">
+          <p className="eyebrow">How to pay</p>
           <h2 className="mt-2 text-3xl font-semibold tracking-tight text-ink-900">
-            Common questions.
+            Pay by bank transfer. Activated the same day.
           </h2>
-        </div>
-        <div className="mt-8 grid gap-4 md:grid-cols-2">
-          {FAQS.map((f) => (
-            <div key={f.q} className="card p-5">
-              <h3 className="text-[15px] font-semibold text-ink-900">{f.q}</h3>
-              <p className="mt-2 text-sm leading-relaxed text-ink-500">{f.a}</p>
-            </div>
-          ))}
-        </div>
-        <div className="card mt-10 flex flex-col items-center gap-4 bg-brand-900 p-8 text-center text-white">
-          <h2 className="text-2xl font-semibold tracking-tight">
-            Ready to open today&apos;s desk?
-          </h2>
-          <p className="max-w-md text-sm text-brand-100">
-            Create your clinic account and book your first appointment in
-            under a minute.
+          <p className="mt-3 text-base text-ink-500">
+            No payment gateway needed — transfer directly to our clinic account
+            and send us the reference. Your plan unlocks as soon as we confirm it.
           </p>
-          <div className="flex flex-wrap justify-center gap-3">
-            <Link
-              href="/login?mode=signup"
-              className="inline-flex items-center justify-center rounded-xl bg-white px-5 py-2.5 text-sm font-semibold text-brand-900 transition hover:bg-brand-50"
-            >
-              Start free trial
-            </Link>
-            <Link
-              href="/login"
-              className="inline-flex items-center justify-center rounded-xl border border-white/25 px-5 py-2.5 text-sm font-medium text-white transition hover:bg-white/10"
-            >
-              Sign in
-            </Link>
+        </div>
+
+        <div className="mt-10 grid items-start gap-5 lg:grid-cols-2">
+          <div className="card p-6">
+            <h3 className="text-sm font-semibold text-ink-900">Bank transfer details</h3>
+            <dl className="mt-4 overflow-hidden rounded-xl border border-slate-200">
+              {[
+                ["Account holder", BANK.holder],
+                ["Bank", BANK.bank],
+                ["Account number", BANK.account],
+                ["IFSC", BANK.ifsc],
+              ].map(([label, value], i) => (
+                <div
+                  key={label}
+                  className={`flex items-center justify-between gap-4 px-4 py-3 ${
+                    i > 0 ? "border-t border-slate-100" : ""
+                  }`}
+                >
+                  <dt className="text-xs font-medium uppercase tracking-wide text-slate-400">
+                    {label}
+                  </dt>
+                  <dd className="text-sm font-semibold tabular-nums text-ink-900">{value}</dd>
+                </div>
+              ))}
+            </dl>
+            <p className="mt-3 text-xs leading-relaxed text-slate-500">
+              NEFT, IMPS or UPI. Solo is ₹599/month · Clinic is ₹1,199/month ·
+              Multi-clinic is billed annually — email us for a quote. Prices
+              exclude applicable GST. Paying for 12 months costs 10 months&apos;
+              price (2 months free). Need a GST invoice? Mention it when you send
+              the payment details.
+            </p>
+          </div>
+
+          <div className="card p-6">
+            <h3 className="text-sm font-semibold text-ink-900">
+              Three steps to activate
+            </h3>
+            <ol className="mt-4 space-y-4 text-sm text-slate-600">
+              <li className="flex gap-3">
+                <span className="grid size-6 shrink-0 place-items-center rounded-full bg-brand-50 text-xs font-semibold text-brand-800">
+                  1
+                </span>
+                <span className="leading-relaxed">
+                  Transfer the plan amount to the account on the left and note the
+                  UTR / transaction ID from your bank.
+                </span>
+              </li>
+              <li className="flex gap-3">
+                <span className="grid size-6 shrink-0 place-items-center rounded-full bg-brand-50 text-xs font-semibold text-brand-800">
+                  2
+                </span>
+                <span className="leading-relaxed">
+                  In the app, open <span className="font-medium text-ink-900">Plan &amp; billing → I&apos;ve paid</span> and
+                  submit the UTR, or email the screenshot / transaction ID to{" "}
+                  <a
+                    href={`mailto:${CONTACT_EMAIL}`}
+                    className="font-medium text-brand-700 hover:underline"
+                  >
+                    {CONTACT_EMAIL}
+                  </a>{" "}
+                  with your clinic name.
+                </span>
+              </li>
+              <li className="flex gap-3">
+                <span className="grid size-6 shrink-0 place-items-center rounded-full bg-brand-50 text-xs font-semibold text-brand-800">
+                  3
+                </span>
+                <span className="leading-relaxed">
+                  We verify the payment and activate your plan — usually within a
+                  few hours. Your new plan and expiry date appear under Plan &amp;
+                  billing, and your clinic unlocks with every feature.
+                </span>
+              </li>
+            </ol>
+            <div className="mt-6 flex flex-wrap items-center gap-3">
+              <Link href="/login?mode=signup" className="btn-primary">
+                Start 14-day free trial
+              </Link>
+              <a href={`mailto:${CONTACT_EMAIL}`} className="btn-secondary">
+                Email us your questions
+              </a>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section id="faq" className="border-t border-slate-200/70 bg-white/70">
+        <div className="mx-auto max-w-4xl px-5 py-16 lg:py-20">
+          <div className="text-center">
+            <p className="eyebrow">FAQ</p>
+            <h2 className="mt-2 text-3xl font-semibold tracking-tight text-ink-900">
+              Common questions.
+            </h2>
+          </div>
+          <div className="mt-8 grid gap-4 md:grid-cols-2">
+            {FAQS.map((f) => (
+              <div key={f.q} className="card p-5">
+                <h3 className="text-[15px] font-semibold text-ink-900">{f.q}</h3>
+                <p className="mt-2 text-sm leading-relaxed text-ink-500">{f.a}</p>
+              </div>
+            ))}
+          </div>
+          <div className="card mt-10 flex flex-col items-center gap-4 bg-brand-900 p-8 text-center text-white">
+            <h2 className="text-2xl font-semibold tracking-tight">
+              Ready to open today&apos;s desk?
+            </h2>
+            <p className="max-w-md text-sm text-brand-100">
+              Create your clinic account and book your first appointment in
+              under a minute. 14 days free, every feature included.
+            </p>
+            <div className="flex flex-wrap justify-center gap-3">
+              <Link
+                href="/login?mode=signup"
+                className="inline-flex items-center justify-center rounded-xl bg-white px-5 py-2.5 text-sm font-semibold text-brand-900 transition hover:bg-brand-50"
+              >
+                Start free trial
+              </Link>
+              <Link
+                href="/login"
+                className="inline-flex items-center justify-center rounded-xl border border-white/25 px-5 py-2.5 text-sm font-medium text-white transition hover:bg-white/10"
+              >
+                Sign in
+              </Link>
+            </div>
           </div>
         </div>
       </section>
@@ -433,10 +520,20 @@ export default async function Home() {
             </span>
             ClinicDesk
           </span>
-          <span>Front desk, billing and reminders for small clinics.</span>
-          <Link href="/login" className="font-medium text-brand-700 hover:underline">
-            Sign in
-          </Link>
+          <span className="text-center">
+            Front desk, billing and email reminders for small clinics.
+          </span>
+          <span className="flex items-center gap-4">
+            <a
+              href={`mailto:${CONTACT_EMAIL}`}
+              className="font-medium text-brand-700 hover:underline"
+            >
+              {CONTACT_EMAIL}
+            </a>
+            <Link href="/login" className="font-medium text-brand-700 hover:underline">
+              Sign in
+            </Link>
+          </span>
         </div>
       </footer>
     </main>

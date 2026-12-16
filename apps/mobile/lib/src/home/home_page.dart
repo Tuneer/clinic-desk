@@ -2,6 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
+import '../format.dart';
+
 class HomePage extends StatefulWidget {
   const HomePage({super.key});
 
@@ -10,10 +12,33 @@ class HomePage extends StatefulWidget {
 }
 
 class _ClinicMembership {
-  const _ClinicMembership({required this.role, this.clinicName});
+  const _ClinicMembership({
+    required this.role,
+    this.clinicName,
+    this.plan = 'trial',
+    this.planStatus = 'trialing',
+    this.trialEndsAt,
+    this.paidUntil,
+  });
 
   final String role;
   final String? clinicName;
+  final String plan;
+  final String planStatus;
+  final DateTime? trialEndsAt;
+  final DateTime? paidUntil;
+
+  DateTime? get accessEndsAt => planStatus == 'trialing'
+      ? trialEndsAt
+      : planStatus == 'active'
+          ? paidUntil
+          : null;
+
+  bool get hasAccess {
+    if (planStatus != 'trialing' && planStatus != 'active') return false;
+    final ends = accessEndsAt;
+    return ends != null && ends.isAfter(DateTime.now());
+  }
 }
 
 class _HomePageState extends State<HomePage> {
@@ -40,7 +65,8 @@ class _HomePageState extends State<HomePage> {
 
     final data = await client
         .from('clinic_members')
-        .select('role, clinics(name)')
+        .select(
+            'role, clinics(name, plan, plan_status, trial_ends_at, paid_until)')
         .eq('user_id', user.id)
         .eq('is_active', true)
         .maybeSingle();
@@ -50,6 +76,10 @@ class _HomePageState extends State<HomePage> {
     return _ClinicMembership(
       role: data['role'] as String,
       clinicName: clinic?['name'] as String?,
+      plan: clinic?['plan'] as String? ?? 'trial',
+      planStatus: clinic?['plan_status'] as String? ?? 'trialing',
+      trialEndsAt: DateTime.tryParse(clinic?['trial_ends_at'] as String? ?? ''),
+      paidUntil: DateTime.tryParse(clinic?['paid_until'] as String? ?? ''),
     );
   }
 
@@ -172,6 +202,14 @@ class _HomePageState extends State<HomePage> {
             );
           }
 
+          if (!membership.hasAccess) {
+            return _LockedView(
+              membership: membership,
+              email: email,
+              onSignOut: _signOut,
+            );
+          }
+
           return ListView(
             padding: const EdgeInsets.all(20),
             children: [
@@ -235,11 +273,146 @@ class _Module {
   final String? route;
 }
 
+class _LockedView extends StatelessWidget {
+  const _LockedView({
+    required this.membership,
+    required this.email,
+    required this.onSignOut,
+  });
+
+  final _ClinicMembership membership;
+  final String email;
+  final VoidCallback onSignOut;
+
+  @override
+  Widget build(BuildContext context) {
+    final scheme = Theme.of(context).colorScheme;
+    final ends = membership.accessEndsAt;
+    final endsLabel = ends == null ? null : fmtDateIst(ends, withYear: true);
+    final title = membership.planStatus == 'trialing'
+        ? 'Your free trial has ended'
+        : 'Your plan has ended';
+
+    return Center(
+      child: SingleChildScrollView(
+        padding: const EdgeInsets.all(24),
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(maxWidth: 460),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Icon(Icons.lock_clock_outlined, size: 56, color: scheme.primary),
+              const SizedBox(height: 16),
+              Text(
+                title,
+                textAlign: TextAlign.center,
+                style: Theme.of(context)
+                    .textTheme
+                    .titleLarge
+                    ?.copyWith(fontWeight: FontWeight.w700),
+              ),
+              const SizedBox(height: 8),
+              Text(
+                '${membership.clinicName ?? 'Your clinic'} is paused'
+                '${endsLabel != null ? ' since $endsLabel' : ''}. '
+                'Your patients, appointments, visits and invoices are safe — nothing has been deleted.',
+                textAlign: TextAlign.center,
+                style: TextStyle(color: scheme.onSurfaceVariant),
+              ),
+              const SizedBox(height: 20),
+              Card(
+                child: Padding(
+                  padding: const EdgeInsets.all(16),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      const Text(
+                        'Pay by bank transfer',
+                        style: TextStyle(fontWeight: FontWeight.w700),
+                      ),
+                      const SizedBox(height: 8),
+                      const _BankRow('Account holder', 'Mr. Babu Rao Mahatpure'),
+                      const _BankRow('Bank', 'IDFC First Bank'),
+                      const _BankRow('Account number', '10071139253'),
+                      const _BankRow('IFSC', 'IDFB0041381'),
+                      const SizedBox(height: 8),
+                      Text(
+                        "Solo ₹599/month · Clinic ₹1,199/month · Multi-clinic is custom. Prices exclude GST; 12 months costs 10 months' price (2 months free).",
+                        style: TextStyle(
+                          fontSize: 12,
+                          color: scheme.onSurfaceVariant,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+              const SizedBox(height: 12),
+              Text(
+                "After transferring, submit the UTR / transaction ID in the web app under Plan & billing → I've paid, or email your screenshot to gdkntuneer@gmail.com with your clinic name. Your clinic unlocks as soon as the payment is confirmed — usually within a few hours.",
+                style: TextStyle(color: scheme.onSurfaceVariant),
+              ),
+              const SizedBox(height: 12),
+              Text(
+                'Signed in as $email',
+                textAlign: TextAlign.center,
+                style: TextStyle(
+                  fontSize: 12,
+                  color: scheme.onSurfaceVariant,
+                ),
+              ),
+              const SizedBox(height: 12),
+              OutlinedButton.icon(
+                onPressed: onSignOut,
+                icon: const Icon(Icons.logout_rounded),
+                label: const Text('Sign out'),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _BankRow extends StatelessWidget {
+  const _BankRow(this.label, this.value);
+
+  final String label;
+  final String value;
+
+  @override
+  Widget build(BuildContext context) {
+    final scheme = Theme.of(context).colorScheme;
+    return Padding(
+      padding: const EdgeInsets.symmetric(vertical: 3),
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          SizedBox(
+            width: 120,
+            child: Text(
+              label,
+              style: TextStyle(fontSize: 12, color: scheme.onSurfaceVariant),
+            ),
+          ),
+          Expanded(
+            child: Text(
+              value,
+              style: const TextStyle(fontWeight: FontWeight.w600),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
 const _modules = [
   _Module('Patients', 'Registry, search, CSV import', 'Ready',
       Icons.people_alt_outlined,
       route: '/patients'),
-  _Module('Appointments', 'Day queue, status, reminders', 'Ready',
+  _Module('Appointments', 'Day queue, status, email reminders', 'Ready',
       Icons.calendar_month_outlined,
       route: '/appointments'),
   _Module('Visits & Rx', 'Notes and prescription PDF', 'Web only',

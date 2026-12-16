@@ -370,7 +370,9 @@ class _InvoiceDetailPageState extends State<InvoiceDetailPage> {
       _reload();
       messenger.showSnackBar(const SnackBar(content: Text('Payment recorded')));
     } on PostgrestException catch (e) {
-      messenger.showSnackBar(SnackBar(content: Text(e.message)));
+      messenger.showSnackBar(
+        SnackBar(content: Text(dbErrorMessage(e.code, e.message))),
+      );
     } finally {
       if (mounted) setState(() => _saving = false);
     }

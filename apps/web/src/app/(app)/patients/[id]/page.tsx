@@ -40,6 +40,7 @@ type Patient = {
   id: string;
   full_name: string;
   phone: string;
+  email: string | null;
   gender: "male" | "female" | "other" | null;
   dob: string | null;
   address: string | null;
@@ -140,7 +141,7 @@ export default async function PatientPage({
     await Promise.all([
     supabase
       .from("patients")
-      .select("id, full_name, phone, gender, dob, address, notes, created_at")
+      .select("id, full_name, phone, email, gender, dob, address, notes, created_at")
       .eq("id", id)
       .eq("clinic_id", membership.clinic_id)
       .maybeSingle(),
@@ -425,6 +426,7 @@ export default async function PatientPage({
             <h2 className="text-sm font-semibold">Contact</h2>
             <dl className="mt-4 space-y-3.5 text-sm">
               <Detail label="Phone" value={patient.phone} />
+              <Detail label="Email" value={patient.email || "—"} />
               <Detail
                 label="Gender"
                 value={

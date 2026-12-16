@@ -7,7 +7,8 @@
 //
 // Optional env:
 //   SUPABASE_URL        defaults to NEXT_PUBLIC_SUPABASE_URL in apps/web/.env.local
-//   DEMO_EMAIL          defaults to demo@clinicdesk.in
+//   DEMO_EMAIL          defaults to demo@clinicdesk.in (also used as the clinic
+//                       and patient email so demo reminder emails land somewhere real)
 //   DEMO_PASSWORD       only needed when the demo auth user has to be created
 //
 // The secret key is never printed. Use the Supabase dashboard: Project
@@ -57,6 +58,7 @@ const plan = {
   clinic: {
     name: "Asha Family Clinic",
     phone: "9845012300",
+    email: demoEmail,
     address: "12, 4th Cross, Jayanagar, Bengaluru 560041",
     gstin: "29ABCDE1234F1Z5",
     invoice_prefix: "INV",
@@ -170,7 +172,9 @@ function printPlan() {
   console.log(`5. Insert ${plan.appointments.length} appointments for today (IST)`);
   console.log(`6. Insert ${plan.invoices.length} invoices with items and payments`);
   console.log(`7. Insert ${plan.visits.length} visits with prescriptions`);
-  console.log(`8. Insert ${plan.reminders.length} appointment reminders (1 sent, rest pending)`);
+  console.log(
+    `8. Insert ${plan.reminders.length} email reminders (1 marked sent, rest pending)`,
+  );
   console.log("");
 }
 
@@ -248,9 +252,19 @@ async function main() {
     console.log(`deleted clinic ${m.clinic_id}`);
   }
 
+  const now = new Date();
   const [clinic] = await api("/rest/v1/clinics", {
     method: "POST",
-    body: plan.clinic,
+    body: {
+      ...plan.clinic,
+      plan: "clinic",
+      plan_status: "active",
+      trial_ends_at: new Date(now.getTime() + 14 * 86_400_000).toISOString(),
+      paid_until: new Date(
+        Date.UTC(now.getUTCFullYear() + 10, now.getUTCMonth(), now.getUTCDate()),
+      ).toISOString(),
+      activated_at: now.toISOString(),
+    },
     prefer: "return=representation",
   });
 
@@ -265,7 +279,7 @@ async function main() {
 
   const patients = await api("/rest/v1/patients", {
     method: "POST",
-    body: plan.patients.map((p) => ({ ...p, clinic_id: clinic.id })),
+    body: plan.patients.map((p) => ({ ...p, clinic_id: clinic.id, email: demoEmail })),
     prefer: "return=representation",
   });
   const patientId = Object.fromEntries(patients.map((p) => [p.full_name, p.id]));
@@ -374,7 +388,8 @@ async function main() {
       return {
         clinic_id: clinic.id,
         appointment_id: appt?.id ?? null,
-        channel: "whatsapp",
+        channel: "email",
+        recipient_email: demoEmail,
         recipient_phone: patientPhone[patientId[r.patient]],
         template_key: "appointment_reminder",
         payload: {
@@ -385,7 +400,7 @@ async function main() {
         scheduled_at: new Date(new Date(apptTime).getTime() - 24 * 3_600_000).toISOString(),
         status: r.status,
         attempts: sent ? 1 : 0,
-        provider_message_id: sent ? "mock_seed0001" : null,
+        provider_message_id: sent ? "seed-demo-sent" : null,
         sent_at: sent ? new Date().toISOString() : null,
       };
     }),

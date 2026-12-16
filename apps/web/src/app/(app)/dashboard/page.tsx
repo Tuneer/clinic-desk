@@ -9,6 +9,7 @@ import {
   IconUsers,
 } from "@/components/icons";
 import { getSession } from "@/lib/clinic";
+import { getPlanInfo } from "@/lib/plan";
 import { createClient } from "@/lib/supabase/server";
 
 const DAY_MS = 24 * 60 * 60 * 1000;
@@ -29,7 +30,12 @@ const STATUS_DOT: Record<string, string> = {
   no_show: "bg-red-400",
 };
 
-export default async function DashboardPage() {
+export default async function DashboardPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ admin?: string }>;
+}) {
+  const params = await searchParams;
   const { supabase, user, membership } = await getSession();
 
   async function createClinic(formData: FormData) {
@@ -138,6 +144,8 @@ export default async function DashboardPage() {
     hour12: true,
     timeZone: "Asia/Kolkata",
   });
+  const planInfo = getPlanInfo(membership.clinics);
+  const trialDays = planInfo.daysLeft ?? 0;
 
   return (
     <>
@@ -163,6 +171,35 @@ export default async function DashboardPage() {
           </>
         }
       />
+
+      {params.admin === "denied" ? (
+        <p className="mb-4 rounded-xl border border-red-200 bg-red-50 px-4 py-2.5 text-sm text-red-700">
+          That area is limited to platform administrators.
+        </p>
+      ) : null}
+
+      {planInfo.effectiveStatus === "trialing" ? (
+        <div
+          className={`mb-5 flex flex-wrap items-center justify-between gap-3 rounded-2xl border px-4 py-3 ${
+            trialDays <= 3
+              ? "border-amber-200 bg-amber-50"
+              : "border-brand-200 bg-brand-50/70"
+          }`}
+        >
+          <p className={`text-sm ${trialDays <= 3 ? "text-amber-900" : "text-brand-900"}`}>
+            <span className="font-semibold">
+              Free trial · {trialDays} {trialDays === 1 ? "day" : "days"} left.
+            </span>{" "}
+            <span className={trialDays <= 3 ? "text-amber-800" : "text-brand-800"}>
+              Every feature is unlocked during the trial. Choose a plan to keep your clinic
+              running after it ends.
+            </span>
+          </p>
+          <Link href="/plan" className="btn-primary py-1.5 text-xs">
+            View plans
+          </Link>
+        </div>
+      ) : null}
 
       <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
         <StatCard
@@ -253,7 +290,7 @@ export default async function DashboardPage() {
             <QuickAction
               href="/patients/new"
               title="Add a patient"
-              note="Name, phone, notes"
+              note="Name, phone, email, notes"
             />
             <QuickAction
               href="/billing/new"
@@ -273,7 +310,7 @@ export default async function DashboardPage() {
             <QuickAction
               href="/reminders"
               title="Send reminders"
-              note="Outbox for WhatsApp / SMS"
+              note="Email outbox for appointments"
             />
             <QuickAction
               href="/reports"

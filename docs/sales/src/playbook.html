@@ -62,6 +62,8 @@
   th { text-align: left; font-size: 7.3pt; font-weight: 800; text-transform: uppercase; letter-spacing: 0.08em; color: #556274; background: #f1f5f9; padding: 1.7mm 2.6mm; }
   td { font-size: 8.2pt; padding: 1.8mm 2.6mm; border-top: 1px solid #eef2f6; vertical-align: top; line-height: 1.36; }
   td b { color: #0b1220; }
+  table.tight td { padding: 1.15mm 2.4mm; font-size: 7.7pt; line-height: 1.28; }
+  table.tight th { padding: 1.4mm 2.4mm; }
   .pill { display: inline-block; font-size: 7.4pt; font-weight: 800; border-radius: 999px; padding: 0.7mm 2.4mm; background: #eefbf7; color: #116b5b; border: 1px solid #adebda; margin-right: 1.4mm; }
   .pill.warn { background: #fff7e6; color: #92400e; border-color: #fde68a; }
   .pill.dark { background: #0b1220; color: #fff; border-color: #0b1220; }
@@ -146,7 +148,7 @@
 
   <div class="card dark" style="margin-top:6mm;">
     <h4>The one rule</h4>
-    <p style="margin:0;font-size:10pt;color:#e2e8f0;">Sell what is live today, and say plainly what is not. Clinics trust salespeople who say “sending is simulated until we connect your WhatsApp provider” more than ones who over-promise. Every claim you need is on the next pages.</p>
+    <p style="margin:0;font-size:10pt;color:#e2e8f0;">Sell what is live today, and say plainly what is not. Clinics trust salespeople who say “reminder emails send when reception clicks Send — there's no background scheduler yet” more than ones who over-promise. Every claim you need is on the next pages.</p>
   </div>
 
   <footer><span><b>ClinicDesk</b> · Sales &amp; demo guide</span><span>Page 1 of 6</span></footer>
@@ -156,7 +158,7 @@
 <section class="page">
   <div class="page-head"><span class="sect">01 · Before the call</span><span style="font-size:8pt;font-weight:700;color:#556274;">ClinicDesk Sales &amp; Demo Guide</span></div>
   <h2>Who to sell to, and why they buy.</h2>
-  <p class="sub">You are not competing with hospital software. You are replacing a paper appointment diary, a billing book and WhatsApp reminders typed by hand.</p>
+  <p class="sub">You are not competing with hospital software. You are replacing a paper appointment diary, a billing book and reminders typed by hand.</p>
 
   <section class="blk">
     <h3><span class="num">1</span>Best-fit clinic</h3>
@@ -176,7 +178,7 @@
         <ul style="margin:0;">
           <li>Multi-speciality hospitals with billing / insurance departments</li>
           <li>Clinics needing lab, inventory or insurance claims on day one</li>
-          <li>Anyone demanding live WhatsApp sending, online payments or iOS before signing up</li>
+          <li>Anyone demanding instant WhatsApp/SMS sending, automatic background reminders, card checkout or iOS on day one</li>
           <li>Clinics that only want legal/compliance certification</li>
         </ul>
       </div>
@@ -191,7 +193,7 @@
       <tr><td>“Prescriptions and case notes are on loose paper.”</td><td>Visit notes + printable prescription on clinic letterhead</td><td>One history per patient; a professional printout</td></tr>
       <tr><td>“Dues are remembered in the head or on a slip.”</td><td>Invoices with part payments, dues and GSTIN print</td><td>Nobody forgets who owes what</td></tr>
       <tr><td>“At night we add up cash and UPI by hand.”</td><td>Reports: collections today/month by mode, billed, outstanding</td><td>End-of-day numbers in one screen</td></tr>
-      <tr><td>“We call each patient to remind them.”</td><td>Reminder queue created automatically on booking</td><td>Less phone time; reminder ready at go-live</td></tr>
+      <tr><td>“We call each patient to remind them.”</td><td>Email reminder queued automatically on booking; sent from the Reminders outbox</td><td>Less phone time; reminders go out as real emails from the clinic's name</td></tr>
       <tr><td>“We want the doctor to see patients on a phone.”</td><td>Android app with the same login and data</td><td>Front desk on web, doctor on Android</td></tr>
     </table>
   </section>
@@ -223,7 +225,7 @@
   <section class="blk">
     <h3><span class="num">4</span>The 30-second pitch (say this first)</h3>
     <div class="card tint">
-      <p class="quote" style="margin-bottom:0;">“ClinicDesk is the front desk for a small clinic — patients, appointments, visit notes with prescriptions, billing with dues, and reminders. One calm screen for reception and the doctor, on web and Android. No training needed.”</p>
+      <p class="quote" style="margin-bottom:0;">“ClinicDesk is the front desk for a small clinic — patients, appointments, visit notes with prescriptions, billing with dues, and email reminders. One calm screen for reception and the doctor, on web and Android. No training needed.”</p>
     </div>
     <p class="fine" style="margin-top:1.6mm;">If they only have 10 seconds: <b>“It replaces your appointment diary, billing book and reminder calls with one screen.”</b></p>
   </section>
@@ -253,18 +255,18 @@
 
   <section class="blk">
     <h3><span class="num">6</span>Demo flow (~15 minutes)</h3>
-    <table>
+    <table class="tight">
       <tr><th style="width:7%;">Min</th><th style="width:21%;">Where</th><th>Do this &amp; say this</th></tr>
       <tr><td><b>1</b></td><td><b>Dashboard</b></td><td>Point at the four numbers: Patients, Today, Collected today, Outstanding. <i>“This is what the owner opens every morning.”</i></td></tr>
-      <tr><td><b>3</b></td><td><b>Patients</b></td><td>Open <b>Ravi Kumar</b>. Show Appointments · Visits · Invoices and the stat strip. <i>“Search by name or phone; full history in one place.”</i></td></tr>
-      <tr><td><b>6</b></td><td><b>Appointments</b></td><td>Confirm Meena Iyer, check in a booked patient. Book a slot; an overlap is blocked. <i>“A reminder is queued the moment you book.”</i> Show the <b>Visit</b> shortcut.</td></tr>
+      <tr><td><b>3</b></td><td><b>Patients</b></td><td>Open <b>Ravi Kumar</b>. Show Appointments · Visits · Invoices, the stats and the Profile tab with the patient's email (used for reminders). <i>“Search by name, phone or email; full history in one place.”</i></td></tr>
+      <tr><td><b>6</b></td><td><b>Appointments</b></td><td>Confirm Meena Iyer, check in a booked patient. Book a slot; an overlap is blocked. <i>“An email reminder is queued the moment you book — for any patient with an email.”</i> Show the <b>Visit</b> shortcut.</td></tr>
       <tr><td><b>9</b></td><td><b>Visit + prescription</b></td><td>Open a visit (or Patient → Visits → Record visit). Show complaint, diagnosis, advice, follow-up, 2 medicines → <b>Print prescription</b>. <i>“A printable prescription in seconds.”</i></td></tr>
       <tr><td><b>12</b></td><td><b>Billing</b></td><td>Open <b>INV-00002</b> (Meena Iyer, partial). Show line items, tax, paid, due, history. Record the balance (UPI + reference) → flips to <b>Paid</b>. Then <b>Print / PDF</b>. <i>“GSTIN comes from Settings.”</i></td></tr>
-      <tr><td><b>13</b></td><td><b>Reminders</b></td><td>Show the outbox; click <b>Send due reminders</b> → flips to Sent. Be honest: <i>“Sending is simulated in demo mode today; the same queue connects to WhatsApp / SMS at go-live.”</i></td></tr>
+      <tr><td><b>13</b></td><td><b>Reminders</b></td><td>Show the email outbox; click <b>Send due reminders</b> → <b>Sent</b> (real email; failures show the reason and <b>Retry</b>). Say: <i>“Reminders go out as real emails from your clinic's name — sent when reception clicks Send due reminders or Send now. No background scheduler yet; patients without an email are skipped.”</i> Demo patient emails land in your own inbox.</td></tr>
       <tr><td><b>14</b></td><td><b>Reports</b></td><td>Collections today / this month, by mode bars, billed, outstanding dues, recent payments. <i>“End of day: how much came in, by mode, and who still owes you.”</i></td></tr>
-      <tr><td><b>15</b></td><td><b>Settings + staff</b></td><td>Clinic name, GSTIN, address, invoice prefix, tax %, reminder lead time. Add staff by email as Doctor or Receptionist; change role, disable, remove. <i>“Only the owner can change settings or staff.”</i></td></tr>
+      <tr><td><b>15</b></td><td><b>Settings, staff &amp; Plan</b></td><td>Clinic name, phone, <b>email</b> (reply-to), GSTIN, invoice prefix, tax %, reminder lead time. Add staff by email as Doctor/Receptionist; change role, disable, remove (plan seat caps). Open <b>Plan &amp; billing</b>: plan/expiry, bank details, <b>I've paid</b>. <i>“Only the owner changes settings or staff. 14-day trial, no card; if it ends the clinic pauses with data safe until activated.”</i></td></tr>
     </table>
-    <p class="fine" style="margin-top:1.4mm;"><b>Android (only if asked):</b> same login → Patients, Appointments (queue, status, booking with reminder), Billing (invoices, record payment). An iPhone/iPad app is in progress from the same codebase. <b>Do not</b> claim live WhatsApp sending, self-serve online payment, an iPhone app or Play Store listing yet, data import, lab, inventory or insurance.</p>
+    <p class="fine" style="margin-top:1.4mm;"><b>Android (if asked):</b> same login → Patients (with email), Appointments (email reminder queued on booking), Billing; renewal screen when paused. iPhone/iPad in progress. <b>Do not</b> claim auto-sending, WhatsApp/SMS, card checkout, iPhone/Play Store, import, lab, inventory, insurance.</p>
   </section>
 
   <footer><span><b>ClinicDesk</b> · Sales &amp; demo guide</span><span>Page 3 of 6</span></footer>
@@ -280,25 +282,25 @@
     <h3><span class="num">7</span>Pricing &amp; quoting</h3>
     <table>
       <tr><th>Plan</th><th>Price</th><th>For</th><th>What's included</th></tr>
-      <tr><td><b>Solo</b></td><td><b>₹599</b> / clinic / month</td><td>Single-doctor clinic, 1 doctor + 1 front desk</td><td>Patients, appointments, visits, invoices, dues, reports, web + Android</td></tr>
-      <tr><td><b>Clinic</b> <span class="pill">Popular</span></td><td><b>₹1,199</b> / clinic / month</td><td>Growing clinic, up to 5 staff accounts</td><td>Everything in Solo + roles for doctor &amp; receptionist, printable prescriptions &amp; GST invoices, reminder queue (live WhatsApp/SMS add-on)</td></tr>
+      <tr><td><b>Solo</b></td><td><b>₹599</b> / clinic / month</td><td>Single-doctor clinic, 2 staff accounts (1 doctor + 1 front desk)</td><td>Patients, appointments, visits, invoices, dues, reports, email reminders, web + Android</td></tr>
+      <tr><td><b>Clinic</b> <span class="pill">Popular</span></td><td><b>₹1,199</b> / clinic / month</td><td>Growing clinic, up to 5 staff accounts</td><td>Everything in Solo + roles for doctor &amp; receptionist, printable prescriptions &amp; GST invoices</td></tr>
       <tr><td><b>Multi-clinic</b></td><td><b>Custom</b> — talk to us</td><td>Multiple branches</td><td>Unlimited staff, priority onboarding &amp; training, guided data entry, annual billing</td></tr>
     </table>
     <div class="grid2" style="margin-top:3.6mm;">
       <div class="card">
         <h4>Terms to quote</h4>
         <ul style="margin:0;font-size:8.4pt;">
-          <li><b>14 days free trial</b>, no card; annual prepay = 2 months free.</li>
+          <li><b>14 days free trial</b> with every feature and 2 staff accounts, no card; annual prepay = 2 months free.</li>
           <li>Prices are per clinic per month and <b>exclude applicable taxes</b> (add GST).</li>
-          <li>Trial starts from the landing page (<b>Start free trial</b>).</li>
+          <li>Trial starts from the landing page (<b>Start free trial</b>). If the trial or plan ends, the clinic keeps its data but pauses until it is activated.</li>
         </ul>
       </div>
       <div class="card">
         <h4>How payment works</h4>
         <ul style="margin:0;font-size:8.4pt;">
-          <li>Clinic picks a plan; you send a <b>secure payment link (UPI/card) or bank details on WhatsApp</b>.</li>
-          <li>Activate the clinic <b>the same day</b> and send the GST receipt/invoice.</li>
-          <li>Share payment details <b>1-to-1 only</b> — never in a group or brochure.</li>
+          <li>Clinic picks a plan and transfers to the bank account shown on the website / in <b>Plan &amp; billing</b>: <b>Mr. Babu Rao Mahatpure · IDFC First Bank · A/c 10071139253 · IFSC IDFB0041381</b>.</li>
+          <li>They submit the <b>UTR / transaction ID</b> in <b>Plan &amp; billing → I've paid</b>, or email the screenshot to <b>gdkntuneer@gmail.com</b>.</li>
+          <li>The owner verifies the transfer and approves it in <b>/admin</b> (plan + months) — the clinic activates with its new expiry, usually the same day. Renewals extend from the current expiry. Send the GST receipt.</li>
         </ul>
       </div>
     </div>
@@ -306,17 +308,18 @@
 
   <section class="blk">
     <h3><span class="num">8</span>Honest answers to common questions</h3>
-    <table>
+    <table class="tight">
       <tr><th style="width:29%;">They ask</th><th>Our answer</th></tr>
       <tr><td><b>“It's expensive.”</b></td><td>“It's ₹599 a month for a solo clinic — less than a day's chai and phone recharge. If it saves one hour of front-desk time a week or prevents one forgotten due, it pays for itself — and the first 14 days are free.”</td></tr>
       <tr><td><b>“We manage fine with a diary and Excel.”</b></td><td>“Most clinics do — until the diary has two patients at 10:00 and the dues are on separate slips. Let me show you the day queue and the partial-payment invoice; if it feels like extra work, don't buy.”</td></tr>
-      <tr><td><b>“My receptionist is not tech-savvy.”</b></td><td>“If they can use WhatsApp, they can use this. Booking is pick patient, pick time, save. The demo is 15 minutes and the free trial is the real practice.”</td></tr>
+      <tr><td><b>“My receptionist is not tech-savvy.”</b></td><td>“If they can use a phone, they can use this. Booking is pick patient, pick time, save. The demo is 15 minutes and the free trial is the real practice.”</td></tr>
       <tr><td><b>“Is patient data safe?”</b></td><td>“Yes — every record is tagged with your clinic ID and row-level security stops any clinic from reading another clinic's rows. Only the owner can change settings or staff. It's not a compliance certification, though — keep your own consent wording.”</td></tr>
-      <tr><td><b>“Do reminders actually send on WhatsApp?”</b></td><td>“The queue, message text and schedule are real and created on booking. Sending is simulated in the demo today; at go-live we connect a WhatsApp Business or SMS provider to that same queue. I won't claim it's sending until it is.”</td></tr>
+      <tr><td><b>“Do reminders actually send?”</b></td><td>“Yes — as real emails from your clinic's email in Settings, and replies come back to it. Booking queues the reminder; reception clicks Send due reminders or Send now on the Reminders page, and failures show the reason with Retry. There's no background scheduler yet, and patients without an email are skipped.”</td></tr>
+      <tr><td><b>“What happens when the 14-day trial ends?”</b></td><td>“The clinic keeps all its data but pauses — it shows only the Plan &amp; billing screen (and a renewal screen on Android) until you pay and we activate it. Transfer to the account shown there, submit the UTR, and we usually activate the same day.”</td></tr>
       <tr><td><b>“We have no internet sometimes.”</b></td><td>“The web app needs a connection, like any online tool. The Android app covers patients, appointments and billing on the doctor's phone. There is no offline mode yet.”</td></tr>
       <tr><td><b>“Other software has lab, inventory, insurance.”</b></td><td>“If you need lab, inventory or insurance on day one, we're not the right fit yet. ClinicDesk focuses on the front desk, visits, billing and reminders — what a small OPD uses every day.”</td></tr>
       <tr><td><b>“Can you import our old data?”</b></td><td>“Not automatically today — patients are added manually, or we assist on a Multi-clinic plan. Most clinics start with the patients they'll see this week.”</td></tr>
-      <tr><td><b>“Does it handle GST?”</b></td><td>“Yes. Add your GSTIN, address and default tax rate in Settings. Invoices split tax and print on a clean A4 layout with your GSTIN.”</td></tr>
+      <tr><td><b>“Does it handle GST?”</b></td><td>“Yes — add your GSTIN, address and default tax rate in Settings; invoices split tax and print with your GSTIN.”</td></tr>
     </table>
   </section>
 
@@ -333,7 +336,7 @@
     <h3><span class="num">9</span>Closing the call</h3>
     <div class="card tint">
       <p class="quote" style="margin-bottom:1.6mm;">“You can start right now — open the landing page, choose <b>Start free trial</b> and create your account. I'll stay on the call while you set up Settings, and we'll book your first real appointment together. If it doesn't fit, you stop after the trial and you've paid nothing.”</p>
-      <p style="margin:0;font-size:8.8pt;color:#29323f;">Trial walkthrough: <b>Account</b> (sign up from the landing page → confirm email if asked) → <b>Settings</b> (clinic name, phone, address, GSTIN, invoice prefix, default tax, reminder lead time) → <b>Staff</b> (each colleague creates an account; the owner adds their email and picks Doctor or Receptionist) → <b>First data</b> (add a patient, book a slot, record a visit, raise an invoice, one test print).</p>
+      <p style="margin:0;font-size:8.8pt;color:#29323f;">Trial walkthrough: <b>Account</b> (sign up from the landing page → confirm email if asked) → <b>Settings</b> (clinic name, phone, email, address, GSTIN, invoice prefix, default tax, reminder lead time) → <b>Staff</b> (each colleague creates an account; the owner adds their email and picks Doctor or Receptionist) → <b>First data</b> (add a patient with an email, book a slot, record a visit, raise an invoice, one test print) → <b>Plan &amp; billing</b> (show the bank details and the “I've paid” form).</p>
     </div>
   </section>
 
@@ -344,8 +347,8 @@
       <tr><td><b>Day 0</b></td><td>First value</td><td>Within 1 hour: send brochure + walkthrough video. Next day: ask if they added 3 patients and booked a slot. Offer a 10-minute screen-share to finish setup.</td></tr>
       <tr><td><b>Day 1</b></td><td>First booking</td><td>Check in: “Did the first appointment get booked?” Help add staff if stuck.</td></tr>
       <tr><td><b>Day 3</b></td><td>Habit</td><td>Ask: “Has the front desk used it for a full day yet?” Show the Reports screen and how to print an invoice.</td></tr>
-      <tr><td><b>Day 7</b></td><td>Decision talk</td><td>Share one real win (e.g. a due collected). Ask which plan fits: Solo or Clinic. Send the payment link 1-to-1.</td></tr>
-      <tr><td><b>Day 13</b></td><td>Close</td><td>“Trial ends tomorrow — want me to activate Solo / Clinic for your clinic?” If not now, agree a real follow-up date.</td></tr>
+      <tr><td><b>Day 7</b></td><td>Decision talk</td><td>Share one real win (e.g. a due collected). Ask which plan fits: Solo or Clinic. Point them to the bank details on the website / in Plan &amp; billing (or send them 1-to-1); they transfer and submit the UTR in <b>I've paid</b> or email it.</td></tr>
+      <tr><td><b>Day 13</b></td><td>Close</td><td>“Trial ends tomorrow — want me to activate Solo / Clinic for your clinic?” If not now, agree a real follow-up date and remind them the clinic pauses after expiry (data stays safe) until activated.</td></tr>
     </table>
   </section>
 
@@ -354,19 +357,19 @@
     <div class="grid2">
       <div class="card">
         <h4><span class="pill">WhatsApp</span> First touch (after intro call)</h4>
-        <p style="font-size:8.1pt;margin:0;line-height:1.4;">Hello Dr. ______, thank you for the time today. As discussed, ClinicDesk keeps your clinic's patients, appointments, prescriptions, billing and dues in one screen — on web and Android. Here is a short walkthrough <i>[video]</i> and a 4-page brochure <i>[brochure]</i>. You can start a free trial (no card) at https://clinic-desk-web.vercel.app. Shall I book 10 minutes to help you set up your clinic and first patients?</p>
+        <p style="font-size:7.9pt;margin:0;line-height:1.36;">Hello Dr. ______, thank you for the time today. As discussed, ClinicDesk keeps your clinic's patients, appointments, prescriptions, billing and dues in one screen — on web and Android. Here is a short walkthrough <i>[video]</i> and a 4-page brochure <i>[brochure]</i>. You can start a free trial (no card) at https://clinic-desk-web.vercel.app. Shall I book 10 minutes to help you set up your clinic and first patients?</p>
       </div>
       <div class="card">
         <h4><span class="pill">WhatsApp</span> After the live demo</h4>
-        <p style="font-size:8.1pt;margin:0;line-height:1.4;">Hello Dr. ______, thanks again for the demo. Quick recap: appointments + reminder queue · visit notes with printable prescription · GST-ready invoices with part payments &amp; dues · daily collection reports. Your free trial is ready at https://clinic-desk-web.vercel.app (Start free trial). One honest note: WhatsApp reminders are queued today; sending goes live once we connect your provider. Shall I help add your staff and first patients tomorrow at 11 am?</p>
+        <p style="font-size:7.9pt;margin:0;line-height:1.36;">Hello Dr. ______, thanks again for the demo. Quick recap: appointments + email reminders · visit notes with printable prescription · GST-ready invoices with part payments &amp; dues · daily collection reports. Your free trial is ready at https://clinic-desk-web.vercel.app (Start free trial). One honest note: reminder emails are queued on booking and sent when reception clicks Send due reminders — there's no background scheduler yet. Shall I help add your staff and first patients tomorrow at 11 am?</p>
       </div>
       <div class="card">
         <h4><span class="pill">WhatsApp</span> Day 3 check-in</h4>
-        <p style="font-size:8.1pt;margin:0;line-height:1.4;">Hello Dr. ______, how is the trial going? Quick tip for today: record one visit with 2 medicines and tap <b>Print prescription</b> — it comes out on your clinic letterhead. If the front desk is stuck on anything, tell me and I'll jump on a 10-minute call.</p>
+        <p style="font-size:7.9pt;margin:0;line-height:1.36;">Hello Dr. ______, how is the trial going? Quick tip for today: record one visit with 2 medicines and tap <b>Print prescription</b> — it comes out on your clinic letterhead. If the front desk is stuck on anything, tell me and I'll jump on a 10-minute call.</p>
       </div>
       <div class="card">
         <h4><span class="pill">Email</span> Day 7 plan decision</h4>
-        <p style="font-size:8.1pt;margin:0;line-height:1.4;"><b>Subject:</b> Your ClinicDesk trial — which plan fits?<br>Hello Dr. ______, you're a week into your free trial. If the front desk is using it comfortably, <b>Solo (₹599/clinic/month)</b> covers 1 doctor + 1 front desk, and <b>Clinic (₹1,199/clinic/month)</b> adds up to 5 staff accounts with roles. Prices exclude GST; annual prepay gives 2 months free. Reply with the plan you'd like and I'll send a secure payment link and activate it the same day.<br>Regards, ______ · ClinicDesk</p>
+        <p style="font-size:7.9pt;margin:0;line-height:1.36;"><b>Subject:</b> Your ClinicDesk trial — which plan fits?<br>Hello Dr. ______, you're a week into your free trial. If the front desk is using it comfortably, <b>Solo (₹599/clinic/month)</b> covers 2 staff accounts, and <b>Clinic (₹1,199/clinic/month)</b> allows up to 5 with roles. Prices exclude GST; annual prepay = 2 months free. Reply with the plan you'd like, transfer to our bank account (details on the website / in Plan &amp; billing), and submit the UTR there or email gdkntuneer@gmail.com — we activate your clinic usually the same day.<br>Regards, ______ · ClinicDesk</p>
       </div>
     </div>
   </section>
@@ -409,9 +412,9 @@
       <div class="card">
         <h4>When the clinic says yes</h4>
         <ol style="margin:0;padding-left:4.5mm;font-size:8.6pt;">
-          <li>Agree the plan: <b>Solo ₹599</b>, <b>Clinic ₹1,199</b> or custom (GST extra).</li>
-          <li>Send a <b>secure payment link or UPI details on WhatsApp</b> — 1-to-1, never in a group.</li>
-          <li>Activate the clinic <b>the same day</b> and send the GST receipt/invoice.</li>
+          <li>Agree the plan: <b>Solo ₹599</b> (2 seats), <b>Clinic ₹1,199</b> (5 seats) or custom (GST extra).</li>
+          <li>The clinic transfers to the bank account shown on the website / in <b>Plan &amp; billing</b> (account holder, bank, account number, IFSC) and submits the <b>UTR / transaction ID</b> in <b>I've paid</b>, or emails the screenshot to <b>gdkntuneer@gmail.com</b>.</li>
+          <li>The owner verifies the transfer and approves the clinic in <b>/admin</b> (plan + months): it activates with a new expiry, usually the same day. Send the GST receipt/invoice.</li>
           <li>Book a 10-minute onboarding call for staff and first patients.</li>
         </ol>
       </div>
@@ -421,12 +424,12 @@
           <li>Patients: add one by one from <b>Patients → Add patient</b>; help enter the first few on the call.</li>
           <li>Appointments, visits, invoices and payments: created in the app from day one.</li>
           <li>Staff: the owner adds each colleague by email and picks Doctor or Receptionist.</li>
-          <li>Settings: clinic name, phone, GSTIN, invoice prefix, tax and reminder lead time.</li>
+          <li>Settings: clinic name, phone, email (reply-to on reminders), GSTIN, invoice prefix, tax and reminder lead time.</li>
           <li>No Excel/CSV import yet — say so, and offer help with the first batch.</li>
         </ul>
       </div>
     </div>
-    <p class="fine" style="margin-top:1.4mm;">To buy: reply to the WhatsApp message this guide came with, or email <b>gdkntuneer@gmail.com</b>.</p>
+    <p class="fine" style="margin-top:1.4mm;">To buy: email <b>gdkntuneer@gmail.com</b>, or pay by bank transfer (details on the website / in Plan &amp; billing) and submit the UTR — activation usually the same day.</p>
   </section>
 
   <section class="blk" style="margin-bottom:0;">
@@ -444,10 +447,10 @@
       <div class="card">
         <h4>Live today / coming next</h4>
         <ul style="margin:0;font-size:8.2pt;">
-          <li><b>Live:</b> web (all features), Android (patients, appointments, billing), reminder queue, GST invoices, reports, roles.</li>
-          <li><b>Live:</b> payments recorded as cash / UPI / card / bank transfer.</li>
-          <li><b>Coming:</b> live WhatsApp/SMS sending, iPhone/iPad + Play Store, self-serve online plan payment, Excel/CSV import.</li>
-          <li>Say plainly what is simulated or coming — clinics trust it more.</li>
+          <li><b>Live:</b> web (all features), Android (patients, appointments, billing), email reminders (Send due / Send now / Retry), GST invoices, reports, roles with plan seat caps.</li>
+          <li><b>Live:</b> plans &amp; billing — 14-day trial with every feature and 2 seats, Solo (2), Clinic (5), Multi-clinic (unlimited); bank details, “I've paid” form with UTR; the clinic pauses (data safe) when the trial/plan ends; owner activates in /admin. Payments recorded as cash / UPI / card / bank transfer.</li>
+          <li><b>Coming:</b> automatic background reminder sending (no button click), iPhone/iPad + Play Store, online card/UPI plan checkout (bank transfer today), Excel/CSV import.</li>
+          <li>Say plainly what is not live yet — clinics trust it more.</li>
         </ul>
       </div>
     </div>

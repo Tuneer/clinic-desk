@@ -106,9 +106,9 @@ if (doVideo) {
     {
       shot: "patients.jpg", move: "rl",
       title: "Patients that stay organised",
-      subtitle: "Search by name or phone; full history for every patient",
+      subtitle: "Search by name, phone or email; full history for every patient",
       narration:
-        "Every patient has one record — contact details, visits, prescriptions, invoices and dues. Search by name or phone.",
+        "Every patient has one record — contact details, visits, prescriptions, invoices and dues. Search by name, phone or email.",
     },
     {
       shot: "patient-detail.jpg", move: "out",
@@ -139,11 +139,9 @@ if (doVideo) {
         "Record the remaining payment and the invoice flips to paid. Print it, or save it as a PDF, with your GSTIN from settings.",
     },
     {
-      shot: "reminders.jpg", move: "in",
-      title: "Reminders on autopilot",
-      subtitle: "Queued on booking, cancelled on cancellation — WhatsApp / SMS ready at go-live",
+      card: "cards/reminders.html", move: "in",
       narration:
-        "Reminders are queued the moment you book, and cancelled when a visit is cancelled. Sending is simulated in demo mode; the same queue connects to WhatsApp or SMS when you go live.",
+        "Reminders are queued the moment you book for any patient with an email on file, and cancelled when a visit is cancelled. Reception sends them as real emails from the Reminders page, and there is no background scheduler yet.",
     },
     {
       shot: "reports.jpg", move: "rl",
@@ -155,14 +153,14 @@ if (doVideo) {
     {
       shot: "settings.jpg", move: "in",
       title: "Settings & staff",
-      subtitle: "Clinic profile, GSTIN, invoice prefix, tax rate, reminder lead time and roles",
+      subtitle: "Clinic profile, email, GSTIN, invoice prefix, tax rate, reminder lead time and roles",
       narration:
-        "Clinic name, GSTIN, invoice prefix, tax rate and staff roles are all managed by the owner, in one settings screen.",
+        "Clinic name, email, GSTIN, invoice prefix, tax rate and staff roles are all managed by the owner, in one settings screen.",
     },
     {
       card: "cards/end.html", move: "in",
       narration:
-        "Start your free trial at clinic dash web dot vercel dot app. Plans start at five ninety-nine rupees a month, plus GST, for web and Android today, with iPhone coming. To activate a plan, reply to our WhatsApp message — we'll send a secure payment link and set you up the same day.",
+        "Start your free trial at clinic dash web dot vercel dot app. Plans start at five ninety-nine rupees a month, plus GST, for web and Android today, with iPhone coming. To activate a plan, transfer to the bank account shown on the site or in Plan and billing, then submit the UTR — your clinic is usually activated the same day.",
     },
   ];
 

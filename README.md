@@ -1,6 +1,6 @@
 # ClinicDesk
 
-Front-desk SaaS for small clinics: appointments, patient registry, visit notes + prescription PDFs, GST-ready billing, WhatsApp reminders, and a dashboard the owner opens daily.
+Front-desk SaaS for small clinics: appointments, patient registry, visit notes + prescription PDFs, GST-ready billing, email reminders, and a dashboard the owner opens daily.
 
 - **Web dashboard** (`apps/web`): Next.js 15 + TypeScript + Tailwind v4 + Supabase SSR
 - **Mobile app** (`apps/mobile`): Flutter (Material 3, Android first) + supabase_flutter
@@ -15,7 +15,7 @@ clinic-desk/
 │   ├── web/        Next.js web dashboard
 │   └── mobile/     Flutter app
 ├── supabase/
-│   └── migrations/ 0001–0010 (run in order)
+│   └── migrations/ 0001–0011 (run in order)
 ├── docs/
 │   ├── SETUP-SUPABASE.md   ← start here
 │   ├── DEMO-SCRIPT.md      ← sales walkthrough
@@ -29,19 +29,32 @@ clinic-desk/
 - **Patients** — registry, search, patient detail with appointments, visits,
   invoices and profile tabs
 - **Appointments** — day queue, confirm / check in / complete / cancel, overlap
-  guard, booking automatically queues a reminder
+  guard, booking queues an email reminder when the patient has an email on file
 - **Visits & prescriptions** — clinical notes, diagnosis, follow-up date,
   medicine table, printable visit summary
 - **Billing** — invoices with line items and tax, part payments, dues,
   printable GSTIN invoice
-- **Reminders** — outbox for appointment reminders (demo mode simulates
-  sending; cancelling an appointment cancels its pending reminder)
+- **Reminders** — email outbox for appointment reminders, sent over Gmail SMTP
+  from the web app (`/reminders`); "Send due reminders" emails everything due,
+  single reminders can be sent or retried, failures show the provider error,
+  and cancelling an appointment cancels its pending reminder
 - **Reports** — collections today / this month by payment mode, outstanding
   dues, recent payments
-- **Settings & staff** — clinic profile, invoice prefix, default tax rate,
-  reminder lead time, owner-managed staff invites by email (migration 0009), composite tenant-safe foreign keys and column-level grants (migration 0010)
-- **Landing page** — public page at `/` with features, pricing, FAQ and
-  free-trial signup, safe to share with clients
+- **Settings & staff** — clinic profile (incl. reply-to email), invoice prefix,
+  tax rate, reminder lead time, owner-managed staff invites by email; staff
+  writes go through plan-aware RPCs with seat caps (migration 0011)
+- **Plans & billing (`/plan`)** — 14-day free trial with every feature and 2
+  staff accounts; Solo ₹599/month (2 accounts), Clinic ₹1,199/month (5
+  accounts), Multi-clinic (custom, unlimited). Bank transfer details, an
+  owner-only "I've paid" form (plan, period, amount, UTR / transaction ID),
+  and payment history. When the trial or plan ends the clinic keeps its data
+  but locks (all writes blocked by RLS) until it is activated again.
+- **Platform admin (`/admin`)** — console for the emails in
+  `public.platform_admins` (seeded with gdkntuneer@gmail.com): pending payment
+  submissions, one-click approve/activate for a plan and months, manual
+  activate/renew, expire, and an audit trail of reviewed payments
+- **Landing page** — public page at `/` with features, pricing, a "How to pay"
+  bank-transfer section, FAQ and free-trial signup, safe to share with clients
 
 ## Prerequisites
 
@@ -56,7 +69,7 @@ node -v   # 20+
 ## Quick start
 
 1. Create the hosted Supabase project (see `docs/SETUP-SUPABASE.md`) with **gdkntuneer@gmail.com**.
-2. Put the project URL and publishable key into `apps/web/.env.local` (copy `.env.local.example`).
+2. Put the project URL and publishable key into `apps/web/.env.local` (copy `.env.local.example`). Add `SMTP_HOST`, `SMTP_PORT`, `SMTP_USER`, `SMTP_PASS` and `EMAIL_FROM` to enable email reminders (see Deployment).
 3. Apply migrations: `npx supabase login` → `npx supabase link --project-ref <ref>` → `npx supabase db push --remote` (CLI 3.x defaults `db push` to a local Docker stack unless `--remote` is passed).
 4. Web: `cd apps/web && npm install && npm run dev` → http://localhost:3000
 5. Mobile: `cd apps/mobile && flutter run --dart-define=SUPABASE_URL=... --dart-define=SUPABASE_PUBLISHABLE_KEY=...`
@@ -94,10 +107,42 @@ Vercel/Supabase CLI commands are identical across macOS and Windows.
 - Timestamps: `timestamptz`; day boundaries in the clinic's timezone.
 - Service-role key is server-only (never in Flutter, never in `NEXT_PUBLIC_*`).
 
+## Plans, payments and activation
+
+Plan logic lives in `apps/web/src/lib/plan.ts` (prices, features, staff limits,
+bank details, contact email) and is enforced in Postgres (migration 0011):
+
+- `public.clinic_has_access(clinic_id)` — true while `plan_status = 'trialing'`
+  and `trial_ends_at > now()`, or `plan_status = 'active'` and
+  `paid_until > now()`. Every tenant write policy (and the `clinic-docs`
+  storage policy) requires it, and the web `requireClinic()` helper redirects
+  locked clinics to `/plan?locked=1`.
+- `public.clinic_staff_limit(plan)` — trial/solo 2, clinic 5, multi unlimited.
+  Staff changes go through `clinic_set_member_role`, `clinic_set_member_active`,
+  `clinic_remove_member` and `add_clinic_member_by_email` so caps can't be
+  bypassed with a direct table write.
+- New clinics start on a 14-day trial with full features (`create_clinic`).
+- Payment flow: the clinic owner transfers to the bank account shown on the
+  landing page and `/plan`, then submits the UTR / transaction ID in
+  `/plan` → "I've paid" (or emails it to gdkntuneer@gmail.com). A platform
+  admin signs in with an email listed in `public.platform_admins`, opens
+  `/admin`, verifies the transfer, and approves it: the clinic becomes active
+  for the chosen plan and months (extending from `paid_until` when renewing
+  early).
+- To add another admin:
+
+  ```sql
+  insert into public.platform_admins (email)
+  values (lower('someone@example.com'))
+  on conflict do nothing;
+  ```
+
 ## Demo data
 
-The sales demo runs on one seeded clinic ("Asha Family Clinic"). To restore it
-after a messy demo:
+The sales demo runs on one seeded clinic ("Asha Family Clinic", Clinic plan
+active for 10 years). Patient and clinic emails are set to `DEMO_EMAIL` so the
+demo reminder emails land in a real inbox. To restore the demo after a messy
+demo:
 
 ```bash
 # dry run — prints what would change
@@ -128,6 +173,15 @@ project root. Production environment variables:
 
 - `NEXT_PUBLIC_SUPABASE_URL`
 - `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY`
+- `SMTP_HOST` (e.g. `smtp.gmail.com`), `SMTP_PORT` (`465`), `SMTP_USER`
+  (`gdkntuneer@gmail.com`), `SMTP_PASS` (a Google **App Password**, not the
+  account password — server-only, never committed), `EMAIL_FROM`
+  (`ClinicDesk <gdkntuneer@gmail.com>`). Without these the Reminders page
+  shows an "Email not configured" banner and sending is disabled.
+
+Email reminders are sent only by the web app (`apps/web/src/lib/email.ts`);
+the Flutter app only queues reminder rows. Use a Google App Password
+(Google Account → Security → 2-Step Verification → App passwords).
 
 For password reset emails to return to the app, add these to Supabase Auth →
 URL Configuration → Redirect URLs:

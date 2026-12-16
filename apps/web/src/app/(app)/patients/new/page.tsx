@@ -16,6 +16,12 @@ async function addPatient(formData: FormData) {
   const phone = String(formData.get("phone") ?? "").trim();
   if (!fullName || !phone) redirect("/patients/new?error=missing");
 
+  const emailRaw = String(formData.get("email") ?? "").trim().toLowerCase();
+  if (emailRaw && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(emailRaw)) {
+    redirect("/patients/new?error=email");
+  }
+  const email = emailRaw || null;
+
   const genderRaw = String(formData.get("gender") ?? "");
   const gender =
     genderRaw === "male" || genderRaw === "female" || genderRaw === "other"
@@ -29,6 +35,7 @@ async function addPatient(formData: FormData) {
     clinic_id: membership.clinic_id,
     full_name: fullName,
     phone,
+    email,
     gender,
     dob,
     address,
@@ -63,7 +70,7 @@ export default async function NewPatientPage({
         <PageHeader
           eyebrow="Patient registry"
           title="Add patient"
-          subtitle="Only name and phone are required — you can fill the rest later."
+          subtitle="Only name and phone are required — add an email to send appointment reminders."
         />
 
         <form action={addPatient} className="card p-6">
@@ -71,7 +78,9 @@ export default async function NewPatientPage({
             <p className="mb-4 rounded-xl border border-red-200 bg-red-50 px-3.5 py-2.5 text-sm text-red-700">
               {error === "missing"
                 ? "Name and phone are required."
-                : "Could not save the patient. Try again."}
+                : error === "email"
+                  ? "Enter a valid email address, or leave it blank."
+                  : "Could not save the patient. Try again."}
             </p>
           ) : null}
 
@@ -102,6 +111,15 @@ export default async function NewPatientPage({
               />
             </label>
             <label className="block">
+              <span className="label">Email</span>
+              <input
+                name="email"
+                type="email"
+                placeholder="patient@email.com"
+                className="input"
+              />
+            </label>
+            <label className="block">
               <span className="label">Gender</span>
               <select name="gender" defaultValue="" className="input">
                 <option value="">Not specified</option>
@@ -114,7 +132,7 @@ export default async function NewPatientPage({
               <span className="label">Date of birth</span>
               <input type="date" name="dob" className="input" />
             </label>
-            <label className="block">
+            <label className="block sm:col-span-2">
               <span className="label">Address</span>
               <input name="address" placeholder="Area, city" className="input" />
             </label>

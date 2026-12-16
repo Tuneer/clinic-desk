@@ -1,17 +1,20 @@
+import Link from "next/link";
 import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
-import { IconLogout } from "@/components/icons";
+import { IconLogout, IconReceipt } from "@/components/icons";
 import { NavLinks } from "@/components/nav-links";
 
 export function AppShell({
   clinicName,
   userEmail,
   role,
+  locked = false,
   children,
 }: {
   clinicName: string;
   userEmail: string;
   role: string;
+  locked?: boolean;
   children: React.ReactNode;
 }) {
   async function signOut() {
@@ -46,7 +49,17 @@ export function AppShell({
         </div>
 
         <nav className="mt-2 flex flex-1 flex-col gap-0.5 px-3">
-          <NavLinks variant="desktop" />
+          {locked ? (
+            <Link
+              href="/plan"
+              className="flex items-center gap-3 rounded-xl bg-brand-50 px-3 py-2.5 text-sm font-medium text-brand-800"
+            >
+              <IconReceipt className="size-[18px] text-brand-700" />
+              Plan &amp; billing
+            </Link>
+          ) : (
+            <NavLinks variant="desktop" />
+          )}
         </nav>
 
         <div className="border-t border-slate-200/80 p-3">
@@ -89,7 +102,16 @@ export function AppShell({
         </header>
 
         <nav className="flex gap-1 overflow-x-auto border-b border-slate-200/80 bg-white/60 px-3 py-2 backdrop-blur lg:hidden print:hidden">
-          <NavLinks variant="mobile" />
+          {locked ? (
+            <Link
+              href="/plan"
+              className="whitespace-nowrap rounded-lg bg-brand-50 px-3 py-1.5 text-xs font-medium text-brand-800"
+            >
+              Plan &amp; billing
+            </Link>
+          ) : (
+            <NavLinks variant="mobile" />
+          )}
         </nav>
 
         <main className="mx-auto w-full max-w-6xl flex-1 px-4 py-6 sm:px-6 lg:py-8">

@@ -26,7 +26,7 @@ Project Settings → **API**:
 | Project URL | `https://<ref>.supabase.co` | web `.env.local`, Flutter dart-define |
 | Publishable key | starts with `sb_publishable_` (older projects: "anon public" JWT) | same |
 
-The **secret key** (`sb_secret_…`, older name "service_role") must never appear in the web client or Flutter. It is server-only and we are not using it yet.
+The **secret key** (`sb_secret_…`, older name "service_role") must never appear in the web client or Flutter. It is server-only — the only script that takes it is `scripts/reset-demo.mjs` (demo seeding), run by the owner in their own terminal.
 
 ## 3. Wire the web app
 
@@ -37,7 +37,7 @@ cp .env.local.example .env.local
 
 Windows PowerShell: `cd path\to\clinic-desk\apps\web` then `copy .env.local.example .env.local`.
 
-Fill in `NEXT_PUBLIC_SUPABASE_URL` and `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY`, then:
+Fill in `NEXT_PUBLIC_SUPABASE_URL` and `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY`. To send appointment reminder emails from the web app, also fill in the server-only `SMTP_HOST` (`smtp.gmail.com`), `SMTP_PORT` (`465`), `SMTP_USER` (gdkntuneer@gmail.com), `SMTP_PASS` (a Google **App Password** — Google Account → Security → 2-Step Verification → App passwords — never the account password, never in chat/repo) and `EMAIL_FROM` (`ClinicDesk <gdkntuneer@gmail.com>`). Without them the Reminders page shows "Email not configured" and sending is disabled. Then:
 
 ```bash
 npm install
@@ -58,7 +58,7 @@ Authentication → Sign In / Providers → **Email**: enabled.
 - URL Configuration:
   - Site URL: `http://localhost:3000` (replace with the real domain later)
   - Additional redirect URLs: `http://localhost:3000/auth/callback`
-- SMTP: the built-in sender is heavily rate-limited. Before inviting real clinics, configure **Resend** (free 100 emails/day) under Authentication → SMTP.
+- SMTP: the built-in sender is heavily rate-limited. Before inviting real clinics, configure **Resend** (free 100 emails/day) under Authentication → SMTP. This Auth SMTP is separate from the app's reminder SMTP (section 3) — Auth sends confirmation and password-reset emails, the app sends appointment reminders.
 
 ## 5. Apply the migrations (choose one)
 
@@ -71,14 +71,14 @@ cd clinic-desk
 npx supabase init                 # creates supabase/config.toml (answer "n" to VS Code settings)
 npx supabase login                # opens the browser — authorize with gdkntuneer@gmail.com
 npx supabase link --project-ref <ref>   # <ref> = the subdomain in your project URL; paste DB password at the prompt
-npx supabase db push --remote     # applies 0001 → 0010 in order (--remote = hosted project; without it CLI 3.x targets a local Docker stack)
+npx supabase db push --remote     # applies 0001 → 0011 in order (--remote = hosted project; without it CLI 3.x targets a local Docker stack)
 ```
 
 If the CLI prints `Cannot find project ref` or `Target: local stack (127.0.0.1:54322)`, run `npx supabase login` and `npx supabase link --project-ref <ref>` first (it asks for the database password; reset it from Project Settings → Database if you don't have it), then run `npx supabase db push --remote` again. Or use Option B below — no CLI or password needed.
 
 (On Windows use `cd path\to\clinic-desk`; the `npx` commands are identical.)
 
-After linking, tell me and I can run `db push` and future migrations from my side without touching your password.
+After the one-time `login` and `link`, `npx supabase db push --remote` can be run again whenever a new migration is added — run it in your own terminal.
 
 ### Option B — SQL editor (no CLI)
 
@@ -95,13 +95,18 @@ supabase/migrations/0001_init.sql
 0008_storage.sql
 0009_staff.sql
 0010_security.sql
+0011_email_reminders_plans.sql
 ```
 
 Do not re-run `0001` — it creates enum types and will error on the second run.
+`0011` adds the `email` reminder channel, plans/trial access checks
+(`clinic_has_access`, `clinic_staff_limit`), `plan_payments`,
+`platform_admins` (seeded with gdkntuneer@gmail.com), the staff RPCs and the
+admin console RPCs used by `/admin` and `/plan` on the web app.
 
 ## 6. Verify (2 minutes)
 
-1. Table editor shows **12 tables**: clinics, profiles, clinic_members, clinic_counters, patients, appointments, visits, prescription_items, invoices, invoice_items, payments, reminders. Storage shows the private bucket **clinic-docs**.
+1. Table editor shows **14 tables**: clinics, profiles, clinic_members, clinic_counters, patients, appointments, visits, prescription_items, invoices, invoice_items, payments, reminders, plan_payments, platform_admins. Storage shows the private bucket **clinic-docs**. `platform_admins` should contain `gdkntuneer@gmail.com`.
 2. Sign up from the web app → a row appears in `profiles` automatically (trigger).
 3. Create a clinic on the dashboard → rows appear in `clinics`, `clinic_members`, `clinic_counters`.
 4. Confirm RLS everywhere — run in SQL editor:
@@ -150,6 +155,7 @@ Without the defines the app shows a setup screen instead of crashing.
 
 ## 10. Next steps once connected
 
-1. Seed the demo clinic: `node scripts/reset-demo.mjs` (dry run) then `--apply` with `SUPABASE_SECRET_KEY` set — seeds the "Asha Family Clinic" demo (patients, appointments, invoices, visits, reminders).
-2. Two-account tenant-isolation test script.
-3. See `docs/SALES-KIT.md` for pricing, per-salesperson demo logins and the client onboarding checklist.
+1. Seed the demo clinic: `node scripts/reset-demo.mjs` (dry run) then `--apply` with `SUPABASE_SECRET_KEY` set — seeds the "Asha Family Clinic" demo (6 patients, 5 appointments today, 3 invoices, 3 visits, 5 reminders) on the Clinic plan, with patient/clinic emails set to `DEMO_EMAIL` so reminder emails land in a real inbox.
+2. Sign in on the web app with **gdkntuneer@gmail.com** and open **/admin** — that is where you verify a clinic's bank transfer (UTR / transaction ID) and activate or renew it. New clinics get a 14-day free trial with 2 staff seats; `/plan` shows the current plan, bank details and the "I've paid" form.
+3. Two-account tenant-isolation test script.
+4. See `docs/SALES-KIT.md` for pricing, per-salesperson demo logins and the client onboarding checklist.

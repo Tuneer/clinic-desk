@@ -1,9 +1,11 @@
+import Link from "next/link";
 import type { Metadata } from "next";
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { PageHeader } from "@/components/app-shell";
 import { IconCheck } from "@/components/icons";
 import { requireClinic } from "@/lib/clinic";
+import { getPlanInfo, PLAN_PRICES } from "@/lib/plan";
 
 export const metadata: Metadata = { title: "Settings — ClinicDesk" };
 
@@ -28,6 +30,7 @@ async function saveClinic(formData: FormData) {
 
   const name = String(formData.get("name") ?? "").trim();
   const phone = String(formData.get("phone") ?? "").trim() || null;
+  const emailRaw = String(formData.get("email") ?? "").trim().toLowerCase();
   const address = String(formData.get("address") ?? "").trim() || null;
   const gstin = String(formData.get("gstin") ?? "").trim().toUpperCase() || null;
   const invoicePrefix = String(formData.get("invoice_prefix") ?? "").trim().toUpperCase() || "INV";
@@ -35,6 +38,7 @@ async function saveClinic(formData: FormData) {
   const reminderHours = Math.round(Number(formData.get("reminder_hours_before") ?? 24));
 
   if (name.length < 2) redirect("/settings?error=name");
+  if (emailRaw && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(emailRaw)) redirect("/settings?error=email");
   if (!/^[A-Z0-9]{1,8}$/.test(invoicePrefix)) redirect("/settings?error=prefix");
   if (!(taxRate >= 0 && taxRate <= 100)) redirect("/settings?error=tax");
   if (!(reminderHours >= 1 && reminderHours <= 168)) redirect("/settings?error=hours");
@@ -44,6 +48,7 @@ async function saveClinic(formData: FormData) {
     .update({
       name,
       phone,
+      email: emailRaw || null,
       address,
       gstin,
       invoice_prefix: invoicePrefix,
@@ -74,9 +79,11 @@ async function addStaff(formData: FormData) {
     p_role: role,
   });
   if (error) redirect("/settings?staff=rpc");
-  const status = (data as { status?: string } | null)?.status ?? "rpc";
+  const result = (data as { status?: string; limit?: number } | null) ?? {};
+  const status = result.status ?? "rpc";
 
   revalidatePath("/settings");
+  if (status === "plan_limit") redirect(`/settings?staff=plan_limit&limit=${result.limit ?? 2}`);
   redirect(`/settings?staff=${status}`);
 }
 
@@ -90,15 +97,16 @@ async function updateMemberRole(formData: FormData) {
   if (userId === user.id) redirect("/settings?staff=self");
   if (!["doctor", "receptionist"].includes(role)) redirect("/settings?staff=invalid_role");
 
-  const { error } = await supabase
-    .from("clinic_members")
-    .update({ role })
-    .eq("clinic_id", membership.clinic_id)
-    .eq("user_id", userId);
+  const { data, error } = await supabase.rpc("clinic_set_member_role", {
+    p_clinic: membership.clinic_id,
+    p_user: userId,
+    p_role: role,
+  });
   if (error) redirect("/settings?staff=save");
+  const status = (data as { status?: string } | null)?.status ?? "save";
 
   revalidatePath("/settings");
-  redirect("/settings?staff=updated");
+  redirect(`/settings?staff=${status === "ok" ? "updated" : status}`);
 }
 
 async function toggleMemberActive(formData: FormData) {
@@ -110,15 +118,23 @@ async function toggleMemberActive(formData: FormData) {
   const activate = String(formData.get("activate") ?? "") === "1";
   if (userId === user.id) redirect("/settings?staff=self");
 
-  const { error } = await supabase
-    .from("clinic_members")
-    .update({ is_active: activate })
-    .eq("clinic_id", membership.clinic_id)
-    .eq("user_id", userId);
+  const { data, error } = await supabase.rpc("clinic_set_member_active", {
+    p_clinic: membership.clinic_id,
+    p_user: userId,
+    p_active: activate,
+  });
   if (error) redirect("/settings?staff=save");
+  const result = (data as { status?: string; limit?: number } | null) ?? {};
 
   revalidatePath("/settings");
-  redirect(`/settings?staff=${activate ? "activated" : "deactivated"}`);
+  if (result.status === "plan_limit") {
+    redirect(`/settings?staff=plan_limit&limit=${result.limit ?? 2}`);
+  }
+  redirect(
+    result.status === "ok"
+      ? `/settings?staff=${activate ? "activated" : "deactivated"}`
+      : `/settings?staff=${result.status ?? "save"}`,
+  );
 }
 
 async function removeMember(formData: FormData) {
@@ -129,19 +145,20 @@ async function removeMember(formData: FormData) {
   const userId = String(formData.get("user_id") ?? "");
   if (userId === user.id) redirect("/settings?staff=self");
 
-  const { error } = await supabase
-    .from("clinic_members")
-    .delete()
-    .eq("clinic_id", membership.clinic_id)
-    .eq("user_id", userId);
+  const { data, error } = await supabase.rpc("clinic_remove_member", {
+    p_clinic: membership.clinic_id,
+    p_user: userId,
+  });
   if (error) redirect("/settings?staff=save");
+  const status = (data as { status?: string } | null)?.status ?? "save";
 
   revalidatePath("/settings");
-  redirect("/settings?staff=removed");
+  redirect(`/settings?staff=${status === "ok" ? "removed" : status}`);
 }
 
 const SAVED_ERRORS: Record<string, string> = {
   name: "Clinic name needs at least 2 characters.",
+  email: "Enter a valid clinic email address, or leave it blank.",
   prefix: "Invoice prefix must be 1–8 letters or digits.",
   tax: "Default tax rate must be between 0 and 100.",
   hours: "Reminder lead time must be between 1 and 168 hours.",
@@ -164,9 +181,13 @@ const STAFF_MESSAGES: Record<string, { tone: "ok" | "err"; text: string }> = {
   activated: { tone: "ok", text: "Staff access re-enabled." },
   deactivated: { tone: "ok", text: "Staff access disabled. They can no longer open this clinic." },
   removed: { tone: "ok", text: "Staff member removed." },
+  subscription_inactive: {
+    tone: "err",
+    text: "Your trial or plan has ended. Renew in Plan & billing to make staff changes.",
+  },
   rpc: {
     tone: "err",
-    text: "Staff invites are unavailable right now — the latest database migration (0009) has not been applied yet.",
+    text: "Staff changes are unavailable right now — the latest database migration (0011) has not been applied yet.",
   },
   save: { tone: "err", text: "Could not update the staff member. Try again." },
 };
@@ -174,32 +195,63 @@ const STAFF_MESSAGES: Record<string, { tone: "ok" | "err"; text: string }> = {
 export default async function SettingsPage({
   searchParams,
 }: {
-  searchParams: Promise<{ saved?: string; staff?: string; error?: string }>;
+  searchParams: Promise<{
+    saved?: string;
+    staff?: string;
+    error?: string;
+    limit?: string;
+  }>;
 }) {
   const params = await searchParams;
   const { supabase, user, membership } = await requireClinic();
   const clinic = membership.clinics;
   const isOwner = membership.role === "owner";
+  const planInfo = getPlanInfo(clinic);
 
-  const { data: memberData } = await supabase
-    .from("clinic_members")
-    .select("user_id, role, is_active, created_at, profiles(full_name, email)")
-    .eq("clinic_id", membership.clinic_id)
-    .order("created_at");
+  const [{ data: memberData }, { data: isAdminData }] = await Promise.all([
+    supabase
+      .from("clinic_members")
+      .select("user_id, role, is_active, created_at, profiles(full_name, email)")
+      .eq("clinic_id", membership.clinic_id)
+      .order("created_at"),
+    supabase.rpc("is_platform_admin"),
+  ]);
+  const isPlatformAdmin = isAdminData === true;
 
   const staff = ((memberData as unknown as StaffRow[] | null) ?? []).sort((a, b) =>
     a.role === "owner" ? -1 : b.role === "owner" ? 1 : 0,
   );
+  const activeStaff = staff.filter((m) => m.is_active).length;
 
   const errorText = params.error ? SAVED_ERRORS[params.error] ?? SAVED_ERRORS.save : null;
-  const staffMsg = params.staff ? STAFF_MESSAGES[params.staff] : null;
+  const limit = Number(params.limit ?? 0) || planInfo.staffLimit || 2;
+  const staffMsg = params.staff
+    ? params.staff === "plan_limit"
+      ? {
+          tone: "err" as const,
+          text: `Your ${planInfo.label} plan allows up to ${limit} active staff accounts. Upgrade in Plan & billing to add more people.`,
+        }
+      : STAFF_MESSAGES[params.staff] ?? null
+    : null;
+  const statusLabel = {
+    trialing: "Trial",
+    active: "Active",
+    expired: "Expired",
+    cancelled: "Cancelled",
+  }[planInfo.effectiveStatus];
+  const statusTone =
+    planInfo.effectiveStatus === "active"
+      ? "bg-brand-50 text-brand-800"
+      : planInfo.effectiveStatus === "trialing"
+        ? "bg-amber-50 text-amber-800"
+        : "bg-red-50 text-red-700";
 
   return (
     <>
       <PageHeader
         eyebrow="Workspace"
         title="Settings"
-        subtitle="Clinic details, invoice defaults and staff access."
+        subtitle="Clinic details, invoice defaults, plan and staff access."
       />
 
       {params.saved ? (
@@ -214,13 +266,43 @@ export default async function SettingsPage({
         </p>
       ) : null}
 
+      <section className="card mb-6 flex flex-wrap items-center gap-4 px-5 py-4">
+        <div className="min-w-0 flex-1">
+          <div className="flex flex-wrap items-center gap-2">
+            <span className="chip bg-slate-100 text-slate-700">{planInfo.label}</span>
+            <span className={`chip ${statusTone}`}>{statusLabel}</span>
+            <span className="text-xs text-slate-500">{PLAN_PRICES[planInfo.plan]}</span>
+          </div>
+          <p className="mt-1.5 text-sm text-slate-600">
+            {planInfo.effectiveStatus === "trialing"
+              ? `${planInfo.daysLeft ?? 0} ${planInfo.daysLeft === 1 ? "day" : "days"} left in your free trial`
+              : planInfo.effectiveStatus === "active"
+                ? `Active${planInfo.endsAt ? ` until ${planInfo.endsAt.toLocaleDateString("en-IN", { day: "numeric", month: "short", year: "numeric", timeZone: "Asia/Kolkata" })}` : ""}`
+                : "Plan inactive"}
+            {" · "}
+            {activeStaff} of {planInfo.staffLimit ?? "unlimited"} staff seats used
+          </p>
+        </div>
+        <div className="flex items-center gap-2">
+          {isPlatformAdmin ? (
+            <Link href="/admin" className="btn-secondary py-2">
+              Admin console
+            </Link>
+          ) : null}
+          <Link href="/plan" className="btn-primary py-2">
+            Plan &amp; billing
+          </Link>
+        </div>
+      </section>
+
       <div className="grid items-start gap-6 lg:grid-cols-5">
         <form action={saveClinic} className="card p-6 lg:col-span-3">
           <div className="mb-5 flex items-start justify-between gap-4">
             <div>
               <h2 className="text-sm font-semibold">Clinic profile</h2>
               <p className="mt-0.5 text-xs text-slate-500">
-                Shown on printed invoices and prescription slips.
+                Shown on printed invoices and prescription slips. The email is used as the
+                reply-to on appointment reminder emails.
               </p>
             </div>
             {!isOwner ? (
@@ -239,7 +321,7 @@ export default async function SettingsPage({
                 className="input"
               />
             </label>
-            <div className="grid gap-4 sm:grid-cols-2">
+            <div className="grid gap-4 sm:grid-cols-3">
               <label className="block">
                 <span className="label">Phone</span>
                 <input
@@ -247,6 +329,16 @@ export default async function SettingsPage({
                   inputMode="tel"
                   defaultValue={clinic?.phone ?? ""}
                   placeholder="98450 12300"
+                  className="input"
+                />
+              </label>
+              <label className="block">
+                <span className="label">Email</span>
+                <input
+                  name="email"
+                  type="email"
+                  defaultValue={clinic?.email ?? ""}
+                  placeholder="clinic@email.com"
                   className="input"
                 />
               </label>
