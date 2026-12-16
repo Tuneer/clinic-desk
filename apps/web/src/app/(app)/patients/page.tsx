@@ -1,6 +1,6 @@
 import Link from "next/link";
 import type { Metadata } from "next";
-import { AppShell, PageHeader } from "@/components/app-shell";
+import { PageHeader } from "@/components/app-shell";
 import { IconPlus, IconSearch } from "@/components/icons";
 import { requireClinic } from "@/lib/clinic";
 
@@ -53,12 +53,7 @@ export default async function PatientsPage({
   const rows = (patients as Patient[] | null) ?? [];
 
   return (
-    <AppShell
-      clinicName={clinicName}
-      userEmail={user.email ?? ""}
-      role={membership.role}
-      active="/patients"
-    >
+    <>
       <PageHeader
         eyebrow="Patient registry"
         title="Patients"
@@ -152,6 +147,6 @@ export default async function PatientsPage({
           </table>
         )}
       </div>
-    </AppShell>
+    </>
   );
 }

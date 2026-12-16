@@ -1,38 +1,17 @@
-import Link from "next/link";
 import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
-import {
-  IconBell,
-  IconCalendar,
-  IconChart,
-  IconHome,
-  IconLogout,
-  IconReceipt,
-  IconSettings,
-  IconUsers,
-} from "@/components/icons";
-
-const NAV = [
-  { href: "/dashboard", label: "Dashboard", icon: IconHome },
-  { href: "/patients", label: "Patients", icon: IconUsers },
-  { href: "/appointments", label: "Appointments", icon: IconCalendar },
-  { href: "/billing", label: "Billing", icon: IconReceipt },
-  { href: "/reminders", label: "Reminders", icon: IconBell },
-  { href: "/reports", label: "Reports", icon: IconChart },
-  { href: "/settings", label: "Settings", icon: IconSettings },
-];
+import { IconLogout } from "@/components/icons";
+import { NavLinks } from "@/components/nav-links";
 
 export function AppShell({
   clinicName,
   userEmail,
   role,
-  active,
   children,
 }: {
   clinicName: string;
   userEmail: string;
   role: string;
-  active: string;
   children: React.ReactNode;
 }) {
   async function signOut() {
@@ -67,30 +46,7 @@ export function AppShell({
         </div>
 
         <nav className="mt-2 flex flex-1 flex-col gap-0.5 px-3">
-          {NAV.map((item) => {
-            const Icon = item.icon;
-            const isActive = active === item.href;
-            return (
-              <Link
-                key={item.href}
-                href={item.href}
-                className={`group flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-medium transition ${
-                  isActive
-                    ? "bg-brand-50 text-brand-800"
-                    : "text-slate-600 hover:bg-slate-100/80 hover:text-slate-900"
-                }`}
-              >
-                <Icon
-                  className={`size-[18px] ${
-                    isActive
-                      ? "text-brand-700"
-                      : "text-slate-400 group-hover:text-slate-600"
-                  }`}
-                />
-                {item.label}
-              </Link>
-            );
-          })}
+          <NavLinks variant="desktop" />
         </nav>
 
         <div className="border-t border-slate-200/80 p-3">
@@ -133,19 +89,7 @@ export function AppShell({
         </header>
 
         <nav className="flex gap-1 overflow-x-auto border-b border-slate-200/80 bg-white/60 px-3 py-2 backdrop-blur lg:hidden print:hidden">
-          {NAV.map((item) => (
-            <Link
-              key={item.href}
-              href={item.href}
-              className={`whitespace-nowrap rounded-lg px-3 py-1.5 text-xs font-medium ${
-                active === item.href
-                  ? "bg-brand-50 text-brand-800"
-                  : "text-slate-600"
-              }`}
-            >
-              {item.label}
-            </Link>
-          ))}
+          <NavLinks variant="mobile" />
         </nav>
 
         <main className="mx-auto w-full max-w-6xl flex-1 px-4 py-6 sm:px-6 lg:py-8">

@@ -2,7 +2,7 @@ import Link from "next/link";
 import type { Metadata } from "next";
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
-import { AppShell, PageHeader } from "@/components/app-shell";
+import { PageHeader } from "@/components/app-shell";
 import { IconChevronLeft, IconReceipt } from "@/components/icons";
 import { requireClinic } from "@/lib/clinic";
 
@@ -117,12 +117,7 @@ export default async function NewInvoicePage({
   const message = error ? (ERRORS[error] ?? ERRORS.save) : null;
 
   return (
-    <AppShell
-      clinicName={membership.clinics?.name ?? "Clinic"}
-      userEmail={user.email ?? ""}
-      role={membership.role}
-      active="/billing"
-    >
+    <>
       <PageHeader
         eyebrow="Billing"
         title="New invoice"
@@ -252,6 +247,6 @@ export default async function NewInvoicePage({
           </Link>
         </aside>
       </form>
-    </AppShell>
+    </>
   );
 }

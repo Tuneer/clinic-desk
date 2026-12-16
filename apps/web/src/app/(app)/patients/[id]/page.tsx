@@ -1,7 +1,7 @@
 import Link from "next/link";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
-import { AppShell, PageHeader } from "@/components/app-shell";
+import { PageHeader } from "@/components/app-shell";
 import {
   IconCalendar,
   IconChevronLeft,
@@ -136,17 +136,14 @@ export default async function PatientPage({
 
   const { supabase, user, membership } = await requireClinic();
 
-  const { data: patientData } = await supabase
-    .from("patients")
-    .select("id, full_name, phone, gender, dob, address, notes, created_at")
-    .eq("id", id)
-    .eq("clinic_id", membership.clinic_id)
-    .maybeSingle();
-
-  if (!patientData) notFound();
-  const patient = patientData as Patient;
-
-  const [{ data: apptData }, { data: invData }, { data: visitData }] = await Promise.all([
+  const [{ data: patientData }, { data: apptData }, { data: invData }, { data: visitData }] =
+    await Promise.all([
+    supabase
+      .from("patients")
+      .select("id, full_name, phone, gender, dob, address, notes, created_at")
+      .eq("id", id)
+      .eq("clinic_id", membership.clinic_id)
+      .maybeSingle(),
     supabase
       .from("appointments")
       .select("id, scheduled_at, duration_minutes, status, reason")
@@ -171,6 +168,9 @@ export default async function PatientPage({
       .order("visited_at", { ascending: false })
       .limit(30),
   ]);
+
+  if (!patientData) notFound();
+  const patient = patientData as Patient;
 
   const appointments = (apptData as AppointmentRow[] | null) ?? [];
   const invoices = (invData as InvoiceRow[] | null) ?? [];
@@ -207,12 +207,7 @@ export default async function PatientPage({
     .join(" · ");
 
   return (
-    <AppShell
-      clinicName={membership.clinics?.name ?? "Clinic"}
-      userEmail={user.email ?? ""}
-      role={membership.role}
-      active="/patients"
-    >
+    <>
       <PageHeader
         eyebrow="Patient"
         title={patient.full_name}
@@ -477,7 +472,7 @@ export default async function PatientPage({
           </div>
         </div>
       ) : null}
-    </AppShell>
+    </>
   );
 }
 

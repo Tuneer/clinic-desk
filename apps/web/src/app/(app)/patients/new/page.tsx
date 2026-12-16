@@ -2,7 +2,7 @@ import Link from "next/link";
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import type { Metadata } from "next";
-import { AppShell, PageHeader } from "@/components/app-shell";
+import { PageHeader } from "@/components/app-shell";
 import { IconChevronLeft } from "@/components/icons";
 import { requireClinic } from "@/lib/clinic";
 
@@ -50,12 +50,7 @@ export default async function NewPatientPage({
   const { user, membership } = await requireClinic();
 
   return (
-    <AppShell
-      clinicName={membership.clinics?.name ?? "Clinic"}
-      userEmail={user.email ?? ""}
-      role={membership.role}
-      active="/patients"
-    >
+    <>
       <Link
         href="/patients"
         className="mb-5 inline-flex items-center gap-1 text-sm font-medium text-slate-500 transition hover:text-slate-900"
@@ -144,6 +139,6 @@ export default async function NewPatientPage({
           </div>
         </form>
       </div>
-    </AppShell>
+    </>
   );
 }

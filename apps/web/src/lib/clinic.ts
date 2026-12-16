@@ -18,14 +18,26 @@ export type Membership = {
   clinics: Clinic | null;
 };
 
-export const requireClinic = cache(async () => {
-  const supabase = await createClient();
-  const {
-    data: { user },
-  } = await supabase.auth.getUser();
-  if (!user) redirect("/login");
+export type SessionUser = {
+  id: string;
+  email: string;
+};
 
-  const { data } = await supabase
+// getClaims() verifies the JWT locally (JWKS) instead of calling the Auth
+// server on every request, and the membership lookup is cached per request so
+// the layout and the page don't both query it.
+export const getSession = cache(async () => {
+  const supabase = await createClient();
+  const { data, error } = await supabase.auth.getClaims();
+  const claims = error ? null : data?.claims;
+  if (!claims?.sub) redirect("/login");
+
+  const user: SessionUser = {
+    id: claims.sub,
+    email: typeof claims.email === "string" ? claims.email : "",
+  };
+
+  const { data: membership } = await supabase
     .from("clinic_members")
     .select(
       "clinic_id, role, clinics(name, phone, address, gstin, invoice_prefix, default_tax_rate, reminder_hours_before)",
@@ -34,11 +46,19 @@ export const requireClinic = cache(async () => {
     .eq("is_active", true)
     .maybeSingle();
 
-  if (!data) redirect("/dashboard");
-
   return {
     supabase,
     user,
-    membership: data as unknown as Membership,
+    membership: (membership as unknown as Membership | null) ?? null,
+  };
+});
+
+export const requireClinic = cache(async () => {
+  const session = await getSession();
+  if (!session.membership) redirect("/dashboard");
+  return {
+    supabase: session.supabase,
+    user: session.user,
+    membership: session.membership,
   };
 });

@@ -1,6 +1,6 @@
 import Link from "next/link";
 import type { Metadata } from "next";
-import { AppShell, PageHeader } from "@/components/app-shell";
+import { PageHeader } from "@/components/app-shell";
 import { IconPlus, IconReceipt } from "@/components/icons";
 import { requireClinic } from "@/lib/clinic";
 
@@ -77,12 +77,7 @@ export default async function BillingPage() {
   );
 
   return (
-    <AppShell
-      clinicName={clinicName}
-      userEmail={user.email ?? ""}
-      role={membership.role}
-      active="/billing"
-    >
+    <>
       <PageHeader
         eyebrow="Money"
         title="Billing"
@@ -172,7 +167,7 @@ export default async function BillingPage() {
           </table>
         )}
       </div>
-    </AppShell>
+    </>
   );
 }
 

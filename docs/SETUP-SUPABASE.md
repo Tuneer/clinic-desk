@@ -71,7 +71,7 @@ cd clinic-desk
 npx supabase init                 # creates supabase/config.toml (answer "n" to VS Code settings)
 npx supabase login                # opens the browser — authorize with gdkntuneer@gmail.com
 npx supabase link --project-ref <ref>   # <ref> = the subdomain in your project URL; paste DB password at the prompt
-npx supabase db push              # applies 0001 → 0009 in order
+npx supabase db push              # applies 0001 → 0010 in order
 ```
 
 (On Windows use `cd path\to\clinic-desk`; the `npx` commands are identical.)
@@ -92,6 +92,7 @@ supabase/migrations/0001_init.sql
 0007_rls.sql
 0008_storage.sql
 0009_staff.sql
+0010_security.sql
 ```
 
 Do not re-run `0001` — it creates enum types and will error on the second run.

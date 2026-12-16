@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
-import { AppShell, PageHeader } from "@/components/app-shell";
+import { PageHeader } from "@/components/app-shell";
 import { IconCheck } from "@/components/icons";
 import { requireClinic } from "@/lib/clinic";
 
@@ -195,12 +195,7 @@ export default async function SettingsPage({
   const staffMsg = params.staff ? STAFF_MESSAGES[params.staff] : null;
 
   return (
-    <AppShell
-      clinicName={clinic?.name ?? "Clinic"}
-      userEmail={user.email ?? ""}
-      role={membership.role}
-      active="/settings"
-    >
+    <>
       <PageHeader
         eyebrow="Workspace"
         title="Settings"
@@ -480,6 +475,6 @@ export default async function SettingsPage({
           })}
         </ul>
       </section>
-    </AppShell>
+    </>
   );
 }

@@ -1,7 +1,7 @@
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import type { Metadata } from "next";
-import { AppShell, PageHeader } from "@/components/app-shell";
+import { PageHeader } from "@/components/app-shell";
 import { IconChevronLeft, IconChevronRight, IconPlus } from "@/components/icons";
 import { requireClinic } from "@/lib/clinic";
 
@@ -251,12 +251,7 @@ export default async function AppointmentsPage({
   ).length;
 
   return (
-    <AppShell
-      clinicName={clinicName}
-      userEmail={user.email ?? ""}
-      role={membership.role}
-      active="/appointments"
-    >
+    <>
       <PageHeader
         eyebrow="Front desk"
         title="Appointments"
@@ -453,7 +448,7 @@ export default async function AppointmentsPage({
           )}
         </section>
       </div>
-    </AppShell>
+    </>
   );
 }
 

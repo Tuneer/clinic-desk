@@ -15,7 +15,7 @@ clinic-desk/
 │   ├── web/        Next.js web dashboard
 │   └── mobile/     Flutter app
 ├── supabase/
-│   └── migrations/ 0001–0009 (run in order)
+│   └── migrations/ 0001–0010 (run in order)
 ├── docs/
 │   ├── SETUP-SUPABASE.md   ← start here
 │   ├── DEMO-SCRIPT.md      ← sales walkthrough
@@ -38,7 +38,7 @@ clinic-desk/
 - **Reports** — collections today / this month by payment mode, outstanding
   dues, recent payments
 - **Settings & staff** — clinic profile, invoice prefix, default tax rate,
-  reminder lead time, owner-managed staff invites by email (migration 0009)
+  reminder lead time, owner-managed staff invites by email (migration 0009), composite tenant-safe foreign keys and column-level grants (migration 0010)
 - **Landing page** — public page at `/` with features, pricing, FAQ and
   free-trial signup, safe to share with clients
 

@@ -2,7 +2,6 @@ import Link from "next/link";
 import type { Metadata } from "next";
 import { notFound, redirect } from "next/navigation";
 import { revalidatePath } from "next/cache";
-import { AppShell } from "@/components/app-shell";
 import { IconChevronLeft } from "@/components/icons";
 import { requireClinic } from "@/lib/clinic";
 
@@ -120,27 +119,33 @@ export default async function NewVisitPage({
   const query = await searchParams;
   const { supabase, user, membership } = await requireClinic();
 
-  const { data: patientData } = await supabase
-    .from("patients")
-    .select("id, full_name, phone")
-    .eq("id", id)
-    .eq("clinic_id", membership.clinic_id)
-    .maybeSingle();
+  const apptId =
+    query.appointment && /^[0-9a-f-]{36}$/i.test(query.appointment)
+      ? query.appointment
+      : null;
+
+  const [{ data: patientData }, { data: apptData }] = await Promise.all([
+    supabase
+      .from("patients")
+      .select("id, full_name, phone")
+      .eq("id", id)
+      .eq("clinic_id", membership.clinic_id)
+      .maybeSingle(),
+    apptId
+      ? supabase
+          .from("appointments")
+          .select("id, scheduled_at, reason")
+          .eq("id", apptId)
+          .eq("clinic_id", membership.clinic_id)
+          .eq("patient_id", id)
+          .maybeSingle()
+      : Promise.resolve({ data: null }),
+  ]);
   if (!patientData) notFound();
   const patient = patientData as { id: string; full_name: string; phone: string };
-
-  let appointment: { id: string; scheduled_at: string; reason: string | null } | null = null;
-  if (query.appointment && /^[0-9a-f-]{36}$/i.test(query.appointment)) {
-    const { data } = await supabase
-      .from("appointments")
-      .select("id, scheduled_at, reason")
-      .eq("id", query.appointment)
-      .eq("clinic_id", membership.clinic_id)
-      .eq("patient_id", id)
-      .maybeSingle();
-    const found = data as { id: string; scheduled_at: string; reason: string | null } | null;
-    appointment = found ?? null;
-  }
+  const appointment =
+    (apptData as { id: string; scheduled_at: string; reason: string | null } | null) ??
+    null;
 
   const apptLabel = appointment
     ? new Intl.DateTimeFormat("en-IN", {
@@ -155,12 +160,7 @@ export default async function NewVisitPage({
     : null;
 
   return (
-    <AppShell
-      clinicName={membership.clinics?.name ?? "Clinic"}
-      userEmail={user.email ?? ""}
-      role={membership.role}
-      active="/patients"
-    >
+    <>
       <Link
         href={`/patients/${patient.id}?tab=visits`}
         className="mb-5 inline-flex items-center gap-1 text-sm font-medium text-slate-500 transition hover:text-slate-900"
@@ -325,6 +325,6 @@ export default async function NewVisitPage({
           </button>
         </div>
       </form>
-    </AppShell>
+    </>
   );
 }

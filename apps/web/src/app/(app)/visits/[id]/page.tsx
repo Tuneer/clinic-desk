@@ -1,7 +1,6 @@
 import Link from "next/link";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
-import { AppShell } from "@/components/app-shell";
 import { IconChevronLeft, IconPlus } from "@/components/icons";
 import { PrintButton } from "@/components/print-button";
 import { requireClinic } from "@/lib/clinic";
@@ -75,23 +74,24 @@ export default async function VisitPage({
   const { id } = await params;
   const { supabase, user, membership } = await requireClinic();
 
-  const { data: visitData } = await supabase
-    .from("visits")
-    .select(
-      "id, patient_id, visited_at, chief_complaint, examination, diagnosis, advice, follow_up_date, doctor:profiles!visits_doctor_id_fkey(full_name), patients(id, full_name, phone, gender, dob)",
-    )
-    .eq("id", id)
-    .eq("clinic_id", membership.clinic_id)
-    .maybeSingle();
+  const [{ data: visitData }, { data: rxData }] = await Promise.all([
+    supabase
+      .from("visits")
+      .select(
+        "id, patient_id, visited_at, chief_complaint, examination, diagnosis, advice, follow_up_date, doctor:profiles!visits_doctor_id_fkey(full_name), patients(id, full_name, phone, gender, dob)",
+      )
+      .eq("id", id)
+      .eq("clinic_id", membership.clinic_id)
+      .maybeSingle(),
+    supabase
+      .from("prescription_items")
+      .select("id, drug_name, dosage, frequency, duration_days, instructions")
+      .eq("visit_id", id)
+      .eq("clinic_id", membership.clinic_id)
+      .order("position"),
+  ]);
   if (!visitData) notFound();
   const visit = visitData as unknown as Visit;
-
-  const { data: rxData } = await supabase
-    .from("prescription_items")
-    .select("id, drug_name, dosage, frequency, duration_days, instructions")
-    .eq("visit_id", id)
-    .eq("clinic_id", membership.clinic_id)
-    .order("position");
   const rx = (rxData as RxItem[] | null) ?? [];
 
   const clinic = membership.clinics;
@@ -107,12 +107,7 @@ export default async function VisitPage({
     .join(" · ");
 
   return (
-    <AppShell
-      clinicName={clinic?.name ?? "Clinic"}
-      userEmail={user.email ?? ""}
-      role={membership.role}
-      active="/patients"
-    >
+    <>
       <div className="print:hidden">
         <Link
           href={`/patients/${visit.patient_id}?tab=visits`}
@@ -243,7 +238,7 @@ export default async function VisitPage({
           </p>
         </div>
       </div>
-    </AppShell>
+    </>
   );
 }
 

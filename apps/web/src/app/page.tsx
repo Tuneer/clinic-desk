@@ -136,11 +136,9 @@ const FAQS = [
 
 export default async function Home() {
   const supabase = await createClient();
-  const {
-    data: { user },
-  } = await supabase.auth.getUser();
+  const { data, error } = await supabase.auth.getClaims();
 
-  if (user) redirect("/dashboard");
+  if (!error && data?.claims?.sub) redirect("/dashboard");
 
   return (
     <main className="min-h-dvh">

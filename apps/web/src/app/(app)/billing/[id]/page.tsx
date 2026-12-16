@@ -2,7 +2,7 @@ import Link from "next/link";
 import type { Metadata } from "next";
 import { notFound, redirect } from "next/navigation";
 import { revalidatePath } from "next/cache";
-import { AppShell, PageHeader } from "@/components/app-shell";
+import { PageHeader } from "@/components/app-shell";
 import { IconChevronLeft, IconCheck } from "@/components/icons";
 import { PrintButton } from "@/components/print-button";
 import { requireClinic } from "@/lib/clinic";
@@ -101,7 +101,11 @@ async function recordPayment(formData: FormData) {
       .eq("id", invoiceId)
       .eq("clinic_id", membership.clinic_id)
       .single(),
-    supabase.from("payments").select("amount").eq("invoice_id", invoiceId),
+    supabase
+      .from("payments")
+      .select("amount")
+      .eq("invoice_id", invoiceId)
+      .eq("clinic_id", membership.clinic_id),
   ]);
 
   if (invoices) {
@@ -132,30 +136,32 @@ export default async function InvoicePage({
   const { id } = await params;
   const { supabase, user, membership } = await requireClinic();
 
-  const { data: invoiceData } = await supabase
-    .from("invoices")
-    .select(
-      "id, invoice_no, status, subtotal, tax_rate, tax_amount, total, amount_paid, issued_at, patients(full_name, phone)",
-    )
-    .eq("id", id)
-    .eq("clinic_id", membership.clinic_id)
-    .maybeSingle();
+  const [{ data: invoiceData }, { data: itemData }, { data: paymentData }] =
+    await Promise.all([
+      supabase
+        .from("invoices")
+        .select(
+          "id, invoice_no, status, subtotal, tax_rate, tax_amount, total, amount_paid, issued_at, patients(full_name, phone)",
+        )
+        .eq("id", id)
+        .eq("clinic_id", membership.clinic_id)
+        .maybeSingle(),
+      supabase
+        .from("invoice_items")
+        .select("id, description, qty, unit_price, line_total")
+        .eq("invoice_id", id)
+        .eq("clinic_id", membership.clinic_id)
+        .order("position"),
+      supabase
+        .from("payments")
+        .select("id, amount, method, reference, paid_at")
+        .eq("invoice_id", id)
+        .eq("clinic_id", membership.clinic_id)
+        .order("paid_at", { ascending: false }),
+    ]);
 
   if (!invoiceData) notFound();
   const invoice = invoiceData as unknown as Invoice;
-
-  const [{ data: itemData }, { data: paymentData }] = await Promise.all([
-    supabase
-      .from("invoice_items")
-      .select("id, description, qty, unit_price, line_total")
-      .eq("invoice_id", id)
-      .order("position"),
-    supabase
-      .from("payments")
-      .select("id, amount, method, reference, paid_at")
-      .eq("invoice_id", id)
-      .order("paid_at", { ascending: false }),
-  ]);
 
   const items = (itemData as Item[] | null) ?? [];
   const payments = (paymentData as Payment[] | null) ?? [];
@@ -163,12 +169,7 @@ export default async function InvoicePage({
   const clinic = membership.clinics;
 
   return (
-    <AppShell
-      clinicName={clinic?.name ?? "Clinic"}
-      userEmail={user.email ?? ""}
-      role={membership.role}
-      active="/billing"
-    >
+    <>
       <div className="print:hidden">
         <PageHeader
           eyebrow="Invoice"
@@ -362,7 +363,7 @@ export default async function InvoicePage({
           )}
         </aside>
       </div>
-    </AppShell>
+    </>
   );
 }
 

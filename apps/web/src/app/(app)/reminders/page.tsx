@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
-import { AppShell, PageHeader } from "@/components/app-shell";
+import { PageHeader } from "@/components/app-shell";
 import { IconBell, IconCheck } from "@/components/icons";
 import { requireClinic } from "@/lib/clinic";
 
@@ -154,12 +154,7 @@ export default async function RemindersPage({
   const now = Date.now();
 
   return (
-    <AppShell
-      clinicName={membership.clinics?.name ?? "Clinic"}
-      userEmail={user.email ?? ""}
-      role={membership.role}
-      active="/reminders"
-    >
+    <>
       <PageHeader
         eyebrow="Outbox"
         title="Reminders"
@@ -288,6 +283,6 @@ export default async function RemindersPage({
       <p className="mt-3 text-xs text-slate-400">
         {reminders.length} shown · {pending} pending · {sent} sent
       </p>
-    </AppShell>
+    </>
   );
 }

@@ -25,9 +25,10 @@ export async function updateSession(request: NextRequest) {
     }
   );
 
-  const {
-    data: { user },
-  } = await supabase.auth.getUser();
+  // getClaims() verifies the JWT locally via JWKS when the project signs with
+  // an asymmetric key, avoiding an Auth round trip on every navigation.
+  const { data, error } = await supabase.auth.getClaims();
+  const user = error ? null : data?.claims ?? null;
 
   const { pathname } = request.nextUrl;
   const isAuthRoute = pathname.startsWith("/login");

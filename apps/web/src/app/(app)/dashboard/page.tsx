@@ -1,7 +1,6 @@
 import Link from "next/link";
-import { redirect } from "next/navigation";
 import { revalidatePath } from "next/cache";
-import { AppShell, PageHeader } from "@/components/app-shell";
+import { PageHeader } from "@/components/app-shell";
 import {
   IconCalendar,
   IconChevronRight,
@@ -9,13 +8,8 @@ import {
   IconReceipt,
   IconUsers,
 } from "@/components/icons";
+import { getSession } from "@/lib/clinic";
 import { createClient } from "@/lib/supabase/server";
-
-type Membership = {
-  clinic_id: string;
-  role: "owner" | "doctor" | "receptionist";
-  clinics: { name: string } | null;
-};
 
 const DAY_MS = 24 * 60 * 60 * 1000;
 const IST_OFFSET = "+05:30";
@@ -36,21 +30,7 @@ const STATUS_DOT: Record<string, string> = {
 };
 
 export default async function DashboardPage() {
-  const supabase = await createClient();
-  const {
-    data: { user },
-  } = await supabase.auth.getUser();
-
-  if (!user) redirect("/login");
-
-  const { data } = await supabase
-    .from("clinic_members")
-    .select("clinic_id, role, clinics(name)")
-    .eq("user_id", user.id)
-    .eq("is_active", true)
-    .maybeSingle();
-
-  const membership = (data as unknown as Membership | null) ?? null;
+  const { supabase, user, membership } = await getSession();
 
   async function createClinic(formData: FormData) {
     "use server";
@@ -63,8 +43,6 @@ export default async function DashboardPage() {
 
     revalidatePath("/dashboard");
   }
-
-  const clinicName = membership?.clinics?.name ?? "Your clinic";
 
   if (!membership) {
     return (
@@ -162,12 +140,7 @@ export default async function DashboardPage() {
   });
 
   return (
-    <AppShell
-      clinicName={clinicName}
-      userEmail={user.email ?? ""}
-      role={membership.role}
-      active="/dashboard"
-    >
+    <>
       <PageHeader
         eyebrow={new Intl.DateTimeFormat("en-IN", {
           weekday: "long",
@@ -310,7 +283,7 @@ export default async function DashboardPage() {
           </div>
         </section>
       </div>
-    </AppShell>
+    </>
   );
 }
 

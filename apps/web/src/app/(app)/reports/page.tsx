@@ -1,6 +1,6 @@
 import Link from "next/link";
 import type { Metadata } from "next";
-import { AppShell, PageHeader } from "@/components/app-shell";
+import { PageHeader } from "@/components/app-shell";
 import { IconChevronRight, IconReceipt } from "@/components/icons";
 import { requireClinic } from "@/lib/clinic";
 
@@ -124,12 +124,7 @@ export default async function ReportsPage() {
   const maxMethod = Math.max(...METHODS.map((m) => byMethod[m] ?? 0), 1);
 
   return (
-    <AppShell
-      clinicName={membership.clinics?.name ?? "Clinic"}
-      userEmail={user.email ?? ""}
-      role={membership.role}
-      active="/reports"
-    >
+    <>
       <PageHeader
         eyebrow="Insights"
         title="Reports"
@@ -282,7 +277,7 @@ export default async function ReportsPage() {
           </div>
         )}
       </section>
-    </AppShell>
+    </>
   );
 }
 
