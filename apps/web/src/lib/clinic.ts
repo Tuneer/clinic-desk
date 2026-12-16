@@ -2,10 +2,20 @@ import { cache } from "react";
 import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 
+export type Clinic = {
+  name: string;
+  phone: string | null;
+  address: string | null;
+  gstin: string | null;
+  invoice_prefix: string;
+  default_tax_rate: string;
+  reminder_hours_before: number;
+};
+
 export type Membership = {
   clinic_id: string;
   role: "owner" | "doctor" | "receptionist";
-  clinics: { name: string } | null;
+  clinics: Clinic | null;
 };
 
 export const requireClinic = cache(async () => {
@@ -17,7 +27,9 @@ export const requireClinic = cache(async () => {
 
   const { data } = await supabase
     .from("clinic_members")
-    .select("clinic_id, role, clinics(name)")
+    .select(
+      "clinic_id, role, clinics(name, phone, address, gstin, invoice_prefix, default_tax_rate, reminder_hours_before)",
+    )
     .eq("user_id", user.id)
     .eq("is_active", true)
     .maybeSingle();

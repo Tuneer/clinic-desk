@@ -15,11 +15,29 @@ clinic-desk/
 │   ├── web/        Next.js web dashboard
 │   └── mobile/     Flutter app
 ├── supabase/
-│   └── migrations/ 0001–0008 (run in order)
+│   └── migrations/ 0001–0009 (run in order)
 ├── docs/
-│   └── SETUP-SUPABASE.md   ← start here
+│   ├── SETUP-SUPABASE.md   ← start here
+│   └── DEMO-SCRIPT.md      ← sales walkthrough
 └── README.md
 ```
+
+## Features
+
+- **Patients** — registry, search, patient detail with appointments, visits,
+  invoices and profile tabs
+- **Appointments** — day queue, confirm / check in / complete / cancel, overlap
+  guard, booking automatically queues a reminder
+- **Visits & prescriptions** — clinical notes, diagnosis, follow-up date,
+  medicine table, printable visit summary
+- **Billing** — invoices with line items and tax, part payments, dues,
+  printable GSTIN invoice
+- **Reminders** — outbox for appointment reminders (demo mode simulates
+  sending; cancelling an appointment cancels its pending reminder)
+- **Reports** — collections today / this month by payment mode, outstanding
+  dues, recent payments
+- **Settings & staff** — clinic profile, invoice prefix, default tax rate,
+  reminder lead time, owner-managed staff invites by email (migration 0009)
 
 ## Prerequisites
 
@@ -71,6 +89,12 @@ project root. Production environment variables:
 
 - `NEXT_PUBLIC_SUPABASE_URL`
 - `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY`
+
+For password reset emails to return to the app, add these to Supabase Auth →
+URL Configuration → Redirect URLs:
+
+- `https://clinic-desk-web.vercel.app/reset-password`
+- `http://localhost:3000/reset-password` (local development)
 
 Sign-in works on the deployed domain without extra configuration; add the
 domain to Supabase Auth → URL Configuration if email confirmation links should

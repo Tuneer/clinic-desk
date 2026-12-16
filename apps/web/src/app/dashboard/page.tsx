@@ -297,6 +297,16 @@ export default async function DashboardPage() {
               title="Check in a patient"
               note="Update today's queue"
             />
+            <QuickAction
+              href="/reminders"
+              title="Send reminders"
+              note="Outbox for WhatsApp / SMS"
+            />
+            <QuickAction
+              href="/reports"
+              title="View reports"
+              note="Collections and pending dues"
+            />
           </div>
         </section>
       </div>

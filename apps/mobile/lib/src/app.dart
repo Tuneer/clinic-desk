@@ -2,7 +2,9 @@ import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
+import 'appointments/appointments_page.dart';
 import 'auth/login_page.dart';
+import 'billing/billing_page.dart';
 import 'config.dart';
 import 'home/home_page.dart';
 import 'patients/patients_page.dart';
@@ -32,6 +34,11 @@ class _ClinicDeskAppState extends State<ClinicDeskApp> {
     routes: [
       GoRoute(path: '/', builder: (_, _) => const HomePage()),
       GoRoute(path: '/patients', builder: (_, _) => const PatientsPage()),
+      GoRoute(
+        path: '/appointments',
+        builder: (_, _) => const AppointmentsPage(),
+      ),
+      GoRoute(path: '/billing', builder: (_, _) => const BillingPage()),
       GoRoute(path: '/login', builder: (_, _) => const LoginPage()),
       GoRoute(path: '/setup', builder: (_, _) => const SetupPage()),
     ],

@@ -31,6 +31,15 @@ body {
     #f7f8fa;
 }
 
+@media print {
+  body {
+    background: #fff;
+  }
+  .card {
+    box-shadow: none;
+  }
+}
+
 @layer components {
   .card {
     @apply rounded-2xl border border-slate-200/80 bg-white shadow-[0_1px_2px_rgba(16,24,40,0.04),0_12px_32px_-20px_rgba(16,24,40,0.18)];

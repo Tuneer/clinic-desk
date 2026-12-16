@@ -31,7 +31,9 @@ export async function updateSession(request: NextRequest) {
 
   const { pathname } = request.nextUrl;
   const isAuthRoute = pathname.startsWith("/login");
-  const isPublic = isAuthRoute || pathname.startsWith("/api/keepalive");
+  const isRecoveryRoute =
+    pathname.startsWith("/forgot-password") || pathname.startsWith("/reset-password");
+  const isPublic = isAuthRoute || isRecoveryRoute || pathname.startsWith("/api/keepalive");
 
   if (!user && !isPublic) {
     const url = request.nextUrl.clone();

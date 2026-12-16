@@ -106,7 +106,57 @@ const plan = {
       paid: [{ amount: 800, method: "card", reference: null }],
     },
   ],
+  visits: [
+    {
+      patient: "Ravi Kumar",
+      chief_complaint: "Fever for 2 days, mild cough",
+      examination: "Temp 100.4 F, BP 120/80, chest clear",
+      diagnosis: "Acute viral fever",
+      advice: "Rest, plenty of fluids, light diet",
+      follow_up_date: "+3d",
+      rx: [
+        { drug_name: "Paracetamol 650", dosage: "650 mg", frequency: "1-1-1 after food", duration_days: 3, instructions: "After food" },
+        { drug_name: "Cetirizine 10", dosage: "10 mg", frequency: "0-0-1", duration_days: 5, instructions: "At bedtime" },
+      ],
+    },
+    {
+      patient: "Meena Iyer",
+      chief_complaint: "Fatigue and dizziness for 2 weeks",
+      examination: "Pale conjunctiva, BP 110/70, Hb 9.8 g/dL",
+      diagnosis: "Iron deficiency anaemia",
+      advice: "Iron rich diet, take tablets after meals",
+      follow_up_date: "+14d",
+      rx: [
+        { drug_name: "Ferrous ascorbate + Folic acid", dosage: "100 mg", frequency: "1-0-0 after food", duration_days: 30, instructions: "Avoid tea/coffee within 1 hour" },
+      ],
+    },
+    {
+      patient: "Arjun Reddy",
+      chief_complaint: "Right knee pain after twisting injury",
+      examination: "Mild swelling, no deformity, stable ligaments",
+      diagnosis: "Knee sprain",
+      advice: "Ice pack, avoid squatting and stairs for a week",
+      follow_up_date: "+7d",
+      rx: [
+        { drug_name: "Aceclofenac 100 + Paracetamol 325", dosage: "1 tab", frequency: "1-0-1 after food", duration_days: 5, instructions: "After food" },
+      ],
+    },
+  ],
+  reminders: [
+    { patient: "Ravi Kumar", time: "09:30", status: "sent" },
+    { patient: "Meena Iyer", time: "10:00", status: "pending" },
+    { patient: "Arjun Reddy", time: "11:15", status: "pending" },
+    { patient: "Fatima Noor", time: "12:00", status: "pending" },
+    { patient: "Ananya Rao", time: "14:30", status: "pending" },
+  ],
 };
+
+function istDatePlusDays(days) {
+  const base = new Date(`${todayIst}T00:00:00${IST_OFFSET}`);
+  return new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Kolkata" }).format(
+    new Date(base.getTime() + days * 86_400_000),
+  );
+}
 
 function printPlan() {
   console.log(`Target : ${url}`);
@@ -119,6 +169,8 @@ function printPlan() {
   console.log(`4. Insert ${plan.patients.length} patients`);
   console.log(`5. Insert ${plan.appointments.length} appointments for today (IST)`);
   console.log(`6. Insert ${plan.invoices.length} invoices with items and payments`);
+  console.log(`7. Insert ${plan.visits.length} visits with prescriptions`);
+  console.log(`8. Insert ${plan.reminders.length} appointment reminders (1 sent, rest pending)`);
   console.log("");
 }
 
@@ -280,6 +332,65 @@ async function main() {
     }
     console.log(`invoice ${inv.no} (${t.status})`);
   }
+
+  for (const v of plan.visits) {
+    const followedDays = Number(String(v.follow_up_date).replace(/[^0-9]/g, "")) || 7;
+    const [visit] = await api("/rest/v1/visits", {
+      method: "POST",
+      body: {
+        clinic_id: clinic.id,
+        patient_id: patientId[v.patient],
+        doctor_id: userId,
+        chief_complaint: v.chief_complaint,
+        examination: v.examination,
+        diagnosis: v.diagnosis,
+        advice: v.advice,
+        follow_up_date: istDatePlusDays(followedDays),
+      },
+      prefer: "return=representation",
+    });
+    await api("/rest/v1/prescription_items", {
+      method: "POST",
+      body: v.rx.map((item, position) => ({
+        visit_id: visit.id,
+        clinic_id: clinic.id,
+        position,
+        ...item,
+      })),
+    });
+    console.log(`visit for ${v.patient} (${v.rx.length} meds)`);
+  }
+
+  const apptByPatient = Object.fromEntries(
+    appointments.map((a) => [a.patient_id, a]),
+  );
+  const patientPhone = Object.fromEntries(patients.map((p) => [p.id, p.phone]));
+  await api("/rest/v1/reminders", {
+    method: "POST",
+    body: plan.reminders.map((r) => {
+      const appt = apptByPatient[patientId[r.patient]];
+      const apptTime = at(r.time);
+      const sent = r.status === "sent";
+      return {
+        clinic_id: clinic.id,
+        appointment_id: appt?.id ?? null,
+        channel: "whatsapp",
+        recipient_phone: patientPhone[patientId[r.patient]],
+        template_key: "appointment_reminder",
+        payload: {
+          patient_name: r.patient,
+          appointment_at: apptTime,
+          message: `Hi ${r.patient}, this is a reminder for your appointment at ${clinic.name} today at ${r.time}. Reply to reschedule.`,
+        },
+        scheduled_at: new Date(new Date(apptTime).getTime() - 24 * 3_600_000).toISOString(),
+        status: r.status,
+        attempts: sent ? 1 : 0,
+        provider_message_id: sent ? "mock_seed0001" : null,
+        sent_at: sent ? new Date().toISOString() : null,
+      };
+    }),
+  });
+  console.log(`reminders inserted: ${plan.reminders.length}`);
 
   console.log("");
   console.log("Demo data reset complete.");

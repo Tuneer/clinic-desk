@@ -32,6 +32,7 @@ const STATUS_STYLES: Record<string, string> = {
 
 type AppointmentRow = {
   id: string;
+  patient_id: string;
   scheduled_at: string;
   duration_minutes: number;
   status: string;
@@ -79,24 +80,74 @@ async function bookAppointment(formData: FormData) {
   });
   if (clash) redirect(`/appointments?d=${day}&error=slot`);
 
-  const { error } = await supabase.from("appointments").insert({
-    clinic_id: membership.clinic_id,
-    patient_id: patientId,
-    doctor_id: doctorId,
-    scheduled_at: scheduled.toISOString(),
-    duration_minutes: duration,
-    reason,
-    created_by: user.id,
-  });
-  if (error) redirect(`/appointments?d=${day}&error=save`);
+  const [{ data: inserted, error }, { data: patient }] = await Promise.all([
+    supabase
+      .from("appointments")
+      .insert({
+        clinic_id: membership.clinic_id,
+        patient_id: patientId,
+        doctor_id: doctorId,
+        scheduled_at: scheduled.toISOString(),
+        duration_minutes: duration,
+        reason,
+        created_by: user.id,
+      })
+      .select("id")
+      .single(),
+    supabase
+      .from("patients")
+      .select("full_name, phone")
+      .eq("id", patientId)
+      .eq("clinic_id", membership.clinic_id)
+      .maybeSingle(),
+  ]);
+  if (error || !inserted) redirect(`/appointments?d=${day}&error=save`);
+
+  if (patient?.phone) {
+    const clinic = membership.clinics;
+    const hours = clinic?.reminder_hours_before ?? 24;
+    const dueAt = new Date(
+      Math.max(scheduled.getTime() - hours * 3_600_000, Date.now()),
+    );
+    const dayLabel = new Intl.DateTimeFormat("en-IN", {
+      weekday: "short",
+      day: "numeric",
+      month: "short",
+      timeZone: "Asia/Kolkata",
+    }).format(scheduled);
+    const timeLabel = new Intl.DateTimeFormat("en-IN", {
+      hour: "2-digit",
+      minute: "2-digit",
+      hour12: true,
+      timeZone: "Asia/Kolkata",
+    }).format(scheduled);
+    const { error: reminderError } = await supabase.from("reminders").insert({
+      clinic_id: membership.clinic_id,
+      appointment_id: inserted.id,
+      channel: "whatsapp",
+      recipient_phone: patient.phone,
+      template_key: "appointment_reminder",
+      payload: {
+        patient_name: patient.full_name,
+        appointment_at: scheduled.toISOString(),
+        message: `Hi ${patient.full_name}, this is a reminder for your appointment at ${
+          clinic?.name ?? "the clinic"
+        } on ${dayLabel} at ${timeLabel}. Reply to reschedule.`,
+      },
+      scheduled_at: dueAt.toISOString(),
+      status: "pending",
+    });
+    if (reminderError) console.error("reminder insert failed:", reminderError.message);
+  }
 
   revalidatePath("/appointments");
+  revalidatePath("/reminders");
   redirect(`/appointments?d=${day}`);
 }
 
 async function setStatus(formData: FormData) {
   "use server";
-  const { supabase } = await requireClinic();
+  const { supabase, membership } = await requireClinic();
   const id = String(formData.get("id") ?? "");
   const status = String(formData.get("status") ?? "");
   const day = String(formData.get("day") ?? "");
@@ -106,9 +157,21 @@ async function setStatus(formData: FormData) {
   const { error } = await supabase
     .from("appointments")
     .update({ status })
-    .eq("id", id);
+    .eq("id", id)
+    .eq("clinic_id", membership.clinic_id);
   if (error) throw new Error(error.message);
+
+  if (status === "cancelled") {
+    await supabase
+      .from("reminders")
+      .update({ status: "cancelled" })
+      .eq("appointment_id", id)
+      .eq("clinic_id", membership.clinic_id)
+      .eq("status", "pending");
+  }
+
   revalidatePath("/appointments");
+  revalidatePath("/reminders");
   redirect(`/appointments?d=${day}`);
 }
 
@@ -127,7 +190,7 @@ export default async function AppointmentsPage({
     supabase
       .from("appointments")
       .select(
-        "id, scheduled_at, duration_minutes, status, reason, patients(full_name, phone), doctor:profiles!appointments_doctor_id_fkey(full_name)",
+        "id, patient_id, scheduled_at, duration_minutes, status, reason, patients(full_name, phone), doctor:profiles!appointments_doctor_id_fkey(full_name)",
       )
       .eq("clinic_id", membership.clinic_id)
       .gte("scheduled_at", start.toISOString())
@@ -296,6 +359,14 @@ export default async function AppointmentsPage({
                       ) : null}
                       {a.status === "checked_in" ? (
                         <StatusButton id={a.id} day={day} status="completed" label="Done" />
+                      ) : null}
+                      {["checked_in", "completed"].includes(a.status) ? (
+                        <a
+                          href={`/patients/${a.patient_id}/visits/new?appointment=${a.id}`}
+                          className="rounded-lg border border-brand-200 bg-brand-50 px-2 py-1 text-[11px] font-medium text-brand-800 transition hover:bg-brand-100"
+                        >
+                          Visit
+                        </a>
                       ) : null}
                       {["booked", "confirmed", "checked_in"].includes(a.status) ? (
                         <StatusButton id={a.id} day={day} status="cancelled" label="Cancel" />

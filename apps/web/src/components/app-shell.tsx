@@ -2,10 +2,13 @@ import Link from "next/link";
 import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import {
+  IconBell,
   IconCalendar,
+  IconChart,
   IconHome,
   IconLogout,
   IconReceipt,
+  IconSettings,
   IconUsers,
 } from "@/components/icons";
 
@@ -14,6 +17,9 @@ const NAV = [
   { href: "/patients", label: "Patients", icon: IconUsers },
   { href: "/appointments", label: "Appointments", icon: IconCalendar },
   { href: "/billing", label: "Billing", icon: IconReceipt },
+  { href: "/reminders", label: "Reminders", icon: IconBell },
+  { href: "/reports", label: "Reports", icon: IconChart },
+  { href: "/settings", label: "Settings", icon: IconSettings },
 ];
 
 export function AppShell({
@@ -45,7 +51,7 @@ export function AppShell({
 
   return (
     <div className="flex min-h-dvh">
-      <aside className="fixed inset-y-0 left-0 z-20 hidden w-64 flex-col border-r border-slate-200/80 bg-white/85 backdrop-blur lg:flex">
+      <aside className="fixed inset-y-0 left-0 z-20 hidden w-64 flex-col border-r border-slate-200/80 bg-white/85 backdrop-blur lg:flex print:hidden">
         <div className="flex items-center gap-3 px-5 py-5">
           <div className="grid size-10 place-items-center rounded-xl bg-gradient-to-br from-brand-600 to-emerald-500 text-sm font-bold text-white shadow-sm">
             {initials || "C"}
@@ -108,8 +114,8 @@ export function AppShell({
         </div>
       </aside>
 
-      <div className="flex min-w-0 flex-1 flex-col lg:pl-64">
-        <header className="sticky top-0 z-10 flex items-center gap-3 border-b border-slate-200/80 bg-white/80 px-4 py-3 backdrop-blur lg:hidden">
+      <div className="flex min-w-0 flex-1 flex-col lg:pl-64 print:pl-0">
+        <header className="sticky top-0 z-10 flex items-center gap-3 border-b border-slate-200/80 bg-white/80 px-4 py-3 backdrop-blur lg:hidden print:hidden">
           <div className="grid size-8 place-items-center rounded-lg bg-gradient-to-br from-brand-600 to-emerald-500 text-xs font-bold text-white">
             {initials || "C"}
           </div>
@@ -126,7 +132,7 @@ export function AppShell({
           </form>
         </header>
 
-        <nav className="flex gap-1 overflow-x-auto border-b border-slate-200/80 bg-white/60 px-3 py-2 backdrop-blur lg:hidden">
+        <nav className="flex gap-1 overflow-x-auto border-b border-slate-200/80 bg-white/60 px-3 py-2 backdrop-blur lg:hidden print:hidden">
           {NAV.map((item) => (
             <Link
               key={item.href}
@@ -172,7 +178,7 @@ export function PageHeader({
           <p className="mt-1 text-sm text-slate-500">{subtitle}</p>
         ) : null}
       </div>
-      {actions ? <div className="flex items-center gap-2">{actions}</div> : null}
+      {actions ? <div className="flex items-center gap-2 print:hidden">{actions}</div> : null}
     </div>
   );
 }

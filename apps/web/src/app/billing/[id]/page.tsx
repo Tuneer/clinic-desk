@@ -4,6 +4,7 @@ import { notFound, redirect } from "next/navigation";
 import { revalidatePath } from "next/cache";
 import { AppShell, PageHeader } from "@/components/app-shell";
 import { IconChevronLeft, IconCheck } from "@/components/icons";
+import { PrintButton } from "@/components/print-button";
 import { requireClinic } from "@/lib/clinic";
 
 export const metadata: Metadata = { title: "Invoice — ClinicDesk" };
@@ -159,36 +160,73 @@ export default async function InvoicePage({
   const items = (itemData as Item[] | null) ?? [];
   const payments = (paymentData as Payment[] | null) ?? [];
   const due = Math.max(Number(invoice.total) - Number(invoice.amount_paid), 0);
+  const clinic = membership.clinics;
 
   return (
     <AppShell
-      clinicName={membership.clinics?.name ?? "Clinic"}
+      clinicName={clinic?.name ?? "Clinic"}
       userEmail={user.email ?? ""}
       role={membership.role}
       active="/billing"
     >
-      <PageHeader
-        eyebrow="Invoice"
-        title={invoice.invoice_no}
-        subtitle={`${invoice.patients?.full_name ?? "Patient"}${
-          invoice.patients?.phone ? ` · ${invoice.patients.phone}` : ""
-        } · Issued ${dt(invoice.issued_at)}`}
-        actions={
-          <>
-            <span
-              className={`chip capitalize ${
-                STATUS_STYLES[invoice.status] ?? "bg-slate-100 text-slate-600"
-              }`}
-            >
-              {invoice.status}
-            </span>
-            <Link href="/billing" className="btn-secondary">
-              <IconChevronLeft className="size-3.5" />
-              All invoices
-            </Link>
-          </>
-        }
-      />
+      <div className="print:hidden">
+        <PageHeader
+          eyebrow="Invoice"
+          title={invoice.invoice_no}
+          subtitle={`${invoice.patients?.full_name ?? "Patient"}${
+            invoice.patients?.phone ? ` · ${invoice.patients.phone}` : ""
+          } · Issued ${dt(invoice.issued_at)}`}
+          actions={
+            <>
+              <span
+                className={`chip capitalize ${
+                  STATUS_STYLES[invoice.status] ?? "bg-slate-100 text-slate-600"
+                }`}
+              >
+                {invoice.status}
+              </span>
+              <PrintButton />
+              <Link href="/billing" className="btn-secondary">
+                <IconChevronLeft className="size-3.5" />
+                All invoices
+              </Link>
+            </>
+          }
+        />
+      </div>
+
+      <div className="mb-6 hidden border-b-2 border-slate-800 pb-4 print:block">
+        <div className="flex items-start justify-between gap-6">
+          <div>
+            <p className="text-xl font-bold tracking-tight text-slate-900">
+              {clinic?.name ?? "Clinic"}
+            </p>
+            {clinic?.address ? (
+              <p className="mt-1 whitespace-pre-line text-xs text-slate-600">
+                {clinic.address}
+              </p>
+            ) : null}
+            <p className="mt-1 text-xs text-slate-600">
+              {clinic?.phone ? `Phone: ${clinic.phone}` : ""}
+              {clinic?.gstin ? `${clinic.phone ? " · " : ""}GSTIN: ${clinic.gstin}` : ""}
+            </p>
+          </div>
+          <div className="text-right">
+            <p className="text-[10px] font-semibold uppercase tracking-[0.18em] text-slate-500">
+              Invoice
+            </p>
+            <p className="text-lg font-semibold text-slate-900">{invoice.invoice_no}</p>
+            <p className="text-xs text-slate-600">Issued {dt(invoice.issued_at)}</p>
+          </div>
+        </div>
+        <p className="mt-3 text-xs text-slate-600">
+          Billed to:{" "}
+          <span className="font-semibold text-slate-900">
+            {invoice.patients?.full_name ?? "Patient"}
+          </span>
+          {invoice.patients?.phone ? ` · ${invoice.patients.phone}` : ""}
+        </p>
+      </div>
 
       <div className="grid gap-6 lg:grid-cols-3">
         <div className="space-y-6 lg:col-span-2">
@@ -267,7 +305,7 @@ export default async function InvoicePage({
           </div>
         </div>
 
-        <aside>
+        <aside className="print:hidden">
           {due <= 0 ? (
             <div className="card p-6 text-center">
               <div className="mx-auto grid size-11 place-items-center rounded-full bg-brand-50 text-brand-700">

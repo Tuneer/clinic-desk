@@ -5,6 +5,7 @@ import { AppShell, PageHeader } from "@/components/app-shell";
 import {
   IconCalendar,
   IconChevronLeft,
+  IconClipboard,
   IconPlus,
   IconReceipt,
 } from "@/components/icons";
@@ -14,6 +15,7 @@ export const metadata: Metadata = { title: "Patient — ClinicDesk" };
 
 const TABS = [
   { key: "appointments", label: "Appointments" },
+  { key: "visits", label: "Visits" },
   { key: "invoices", label: "Invoices" },
   { key: "profile", label: "Profile" },
 ] as const;
@@ -60,6 +62,16 @@ type InvoiceRow = {
   total: string;
   amount_paid: string;
   issued_at: string;
+};
+
+type VisitRow = {
+  id: string;
+  visited_at: string;
+  chief_complaint: string | null;
+  diagnosis: string | null;
+  follow_up_date: string | null;
+  doctor: { full_name: string } | null;
+  prescription_items: { id: string }[];
 };
 
 const inr = (v: number) =>
@@ -134,7 +146,7 @@ export default async function PatientPage({
   if (!patientData) notFound();
   const patient = patientData as Patient;
 
-  const [{ data: apptData }, { data: invData }] = await Promise.all([
+  const [{ data: apptData }, { data: invData }, { data: visitData }] = await Promise.all([
     supabase
       .from("appointments")
       .select("id, scheduled_at, duration_minutes, status, reason")
@@ -149,10 +161,20 @@ export default async function PatientPage({
       .eq("patient_id", id)
       .order("issued_at", { ascending: false })
       .limit(30),
+    supabase
+      .from("visits")
+      .select(
+        "id, visited_at, chief_complaint, diagnosis, follow_up_date, doctor:profiles!visits_doctor_id_fkey(full_name), prescription_items(id)",
+      )
+      .eq("clinic_id", membership.clinic_id)
+      .eq("patient_id", id)
+      .order("visited_at", { ascending: false })
+      .limit(30),
   ]);
 
   const appointments = (apptData as AppointmentRow[] | null) ?? [];
   const invoices = (invData as InvoiceRow[] | null) ?? [];
+  const visits = (visitData as unknown as VisitRow[] | null) ?? [];
 
   const now = Date.now();
   const upcoming = appointments
@@ -252,6 +274,85 @@ export default async function PatientPage({
             rows={past.slice(0, 15)}
             empty="No past appointments yet."
           />
+        </div>
+      ) : null}
+
+      {active === "visits" ? (
+        <div className="space-y-4">
+          <div className="flex items-center justify-between gap-3">
+            <p className="text-sm text-slate-500">
+              {visits.length === 0
+                ? "No consultations recorded yet."
+                : `${visits.length} ${visits.length === 1 ? "consultation" : "consultations"} on file`}
+            </p>
+            <Link
+              href={`/patients/${patient.id}/visits/new`}
+              className="btn-primary"
+            >
+              <IconPlus className="size-3.5" />
+              Record visit
+            </Link>
+          </div>
+
+          {visits.length === 0 ? (
+            <div className="card px-6 py-14 text-center">
+              <div className="mx-auto grid size-12 place-items-center rounded-2xl bg-slate-100 text-slate-400">
+                <IconClipboard className="size-5" />
+              </div>
+              <p className="mt-4 text-sm font-medium text-slate-700">
+                No visits recorded
+              </p>
+              <p className="mt-1 text-sm text-slate-500">
+                Capture complaints, diagnosis and a prescription after a consultation.
+              </p>
+              <Link
+                href={`/patients/${patient.id}/visits/new`}
+                className="btn-primary mt-5"
+              >
+                <IconPlus className="size-3.5" />
+                Record first visit
+              </Link>
+            </div>
+          ) : (
+            <ul className="grid gap-4 lg:grid-cols-2">
+              {visits.map((v) => (
+                <li key={v.id}>
+                  <Link
+                    href={`/visits/${v.id}`}
+                    className="card group block p-5 transition hover:border-brand-600/40 hover:shadow-md"
+                  >
+                    <div className="flex items-start justify-between gap-3">
+                      <div>
+                        <p className="text-sm font-semibold tabular-nums">
+                          {dateFmt.format(new Date(v.visited_at))} ·{" "}
+                          {timeFmt.format(new Date(v.visited_at))}
+                        </p>
+                        <p className="mt-0.5 text-xs text-slate-500">
+                          {v.doctor?.full_name || "Doctor"}
+                        </p>
+                      </div>
+                      <span className="chip bg-slate-100 text-slate-600">
+                        {v.prescription_items?.length ?? 0} meds
+                      </span>
+                    </div>
+                    <p className="mt-3 line-clamp-2 text-sm font-medium text-slate-800 group-hover:text-brand-800">
+                      {v.diagnosis || v.chief_complaint || "Consultation"}
+                    </p>
+                    {v.chief_complaint && v.diagnosis ? (
+                      <p className="mt-1 line-clamp-2 text-xs text-slate-500">
+                        Complaint: {v.chief_complaint}
+                      </p>
+                    ) : null}
+                    {v.follow_up_date ? (
+                      <p className="mt-2 text-xs font-medium text-brand-700">
+                        Follow-up {dateFmt.format(new Date(`${v.follow_up_date}T00:00:00`))}
+                      </p>
+                    ) : null}
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          )}
         </div>
       ) : null}
 

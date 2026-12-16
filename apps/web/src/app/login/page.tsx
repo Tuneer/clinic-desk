@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { createClient } from "@/lib/supabase/client";
 import { IconCheck, IconStethoscope } from "@/components/icons";
@@ -185,9 +186,25 @@ export default function LoginPage() {
                 />
               </label>
 
-              <label className="block">
-                <span className="label">Password</span>
+              <div>
+                <div className="mb-1.5 flex items-center justify-between">
+                  <label
+                    htmlFor="login-password"
+                    className="text-[13px] font-medium text-slate-600"
+                  >
+                    Password
+                  </label>
+                  {mode === "signin" && (
+                    <Link
+                      href="/forgot-password"
+                      className="text-xs font-medium text-brand-700 hover:underline"
+                    >
+                      Forgot password?
+                    </Link>
+                  )}
+                </div>
                 <input
+                  id="login-password"
                   type="password"
                   required
                   minLength={8}
@@ -199,7 +216,7 @@ export default function LoginPage() {
                   className="input"
                   placeholder="At least 8 characters"
                 />
-              </label>
+              </div>
 
               {error && (
                 <p className="rounded-xl bg-red-50 px-3.5 py-2.5 text-sm text-red-700">
