@@ -56,7 +56,7 @@ node -v   # 20+
 
 1. Create the hosted Supabase project (see `docs/SETUP-SUPABASE.md`) with **gdkntuneer@gmail.com**.
 2. Put the project URL and publishable key into `apps/web/.env.local` (copy `.env.local.example`).
-3. Apply migrations: `npx supabase login` → `npx supabase link --project-ref <ref>` → `npx supabase db push`.
+3. Apply migrations: `npx supabase login` → `npx supabase link --project-ref <ref>` → `npx supabase db push --remote` (CLI 3.x defaults `db push` to a local Docker stack unless `--remote` is passed).
 4. Web: `cd apps/web && npm install && npm run dev` → http://localhost:3000
 5. Mobile: `cd apps/mobile && flutter run --dart-define=SUPABASE_URL=... --dart-define=SUPABASE_PUBLISHABLE_KEY=...`
 

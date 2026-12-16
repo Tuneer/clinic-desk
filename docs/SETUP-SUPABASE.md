@@ -71,8 +71,10 @@ cd clinic-desk
 npx supabase init                 # creates supabase/config.toml (answer "n" to VS Code settings)
 npx supabase login                # opens the browser — authorize with gdkntuneer@gmail.com
 npx supabase link --project-ref <ref>   # <ref> = the subdomain in your project URL; paste DB password at the prompt
-npx supabase db push              # applies 0001 → 0010 in order
+npx supabase db push --remote     # applies 0001 → 0010 in order (--remote = hosted project; without it CLI 3.x targets a local Docker stack)
 ```
+
+If the CLI prints `Cannot find project ref` or `Target: local stack (127.0.0.1:54322)`, run `npx supabase login` and `npx supabase link --project-ref <ref>` first (it asks for the database password; reset it from Project Settings → Database if you don't have it), then run `npx supabase db push --remote` again. Or use Option B below — no CLI or password needed.
 
 (On Windows use `cd path\to\clinic-desk`; the `npx` commands are identical.)
 
