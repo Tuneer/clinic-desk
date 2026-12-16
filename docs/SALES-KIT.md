@@ -86,10 +86,19 @@ their own account and their own seeded demo clinic:
 
 - **Landing page:** https://clinic-desk-web.vercel.app — send this link on
   WhatsApp/email. It has features, pricing, FAQ and a free-trial button.
+- **Brochure (PDF):** `docs/sales/ClinicDesk-Brochure.pdf` — 4-page
+  client-facing brochure (pitch, features with real screenshots, pricing, FAQ,
+  next steps). Safe to forward on WhatsApp/email.
+- **Walkthrough video (MP4):** `docs/sales/ClinicDesk-Demo-Walkthrough.mp4` —
+  ~2-minute narrated tour of the real product. Safe to send to prospects.
 - **Live walkthrough:** screen-share from the salesperson's own demo account
-  (see `docs/DEMO-SCRIPT.md`).
+  (see `docs/DEMO-SCRIPT.md` and the internal `docs/sales/ClinicDesk-Sales-Playbook.pdf`).
 - **After the call:** send the landing page again and let the clinic owner
   create their own account. Do not hand out the demo login.
+
+The sales kit lives in `docs/sales/` — see `docs/sales/README.md` for what
+each file is for and how to rebuild the PDFs/video from `docs/sales/src/`.
+The sales playbook PDF is **internal** — never send it to a client.
 
 ## Onboarding a paying clinic (handoff checklist)
 

@@ -1,0 +1,478 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>ClinicDesk — Sales Playbook</title>
+<style>
+  @page { size: A4; margin: 0; }
+  * { box-sizing: border-box; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  html, body { margin: 0; padding: 0; }
+  body {
+    font-family: "Helvetica Neue", Helvetica, Arial, sans-serif;
+    color: #0b1220; font-size: 9.5pt; line-height: 1.4;
+  }
+  .page {
+    width: 210mm; height: 297mm; overflow: hidden; position: relative;
+    padding: 12mm 14mm 12mm; page-break-after: always; background: #ffffff;
+  }
+  .page:last-child { page-break-after: auto; }
+  .page::before {
+    content: ""; position: absolute; inset: 0; z-index: -1;
+    background:
+      radial-gradient(560px 300px at 100% -6%, #e7f7f2 0%, transparent 60%),
+      radial-gradient(480px 280px at -8% 108%, #eef2ff 0%, transparent 55%),
+      #f7f8fa;
+  }
+  footer {
+    position: absolute; left: 14mm; right: 14mm; bottom: 7mm;
+    display: flex; justify-content: space-between; align-items: center;
+    font-size: 7.8pt; color: #556274; border-top: 1px solid #e2e8f0; padding-top: 2.6mm;
+  }
+  footer b { color: #116b5b; }
+  .logo { display: flex; align-items: center; gap: 7px; font-weight: 800; font-size: 12.5pt; letter-spacing: -0.01em; }
+  .logo .mark { width: 25px; height: 25px; border-radius: 8px; background: #12866f; display: inline-flex; align-items: center; justify-content: center; }
+  .eyebrow { font-size: 8pt; font-weight: 800; letter-spacing: 0.14em; text-transform: uppercase; color: #116b5b; margin: 0; }
+  h1, h2, h3 { letter-spacing: -0.02em; margin: 0; }
+  .page-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 5mm; }
+  .page-head .sect { font-size: 8pt; font-weight: 800; letter-spacing: 0.14em; text-transform: uppercase; color: #116b5b; }
+  h2 { font-size: 18pt; font-weight: 800; line-height: 1.1; margin: 0 0 1.6mm; }
+  .sub { color: #556274; font-size: 9.4pt; margin: 0 0 4.2mm; }
+  section.blk { margin-bottom: 4.2mm; }
+  section.blk h3 { font-size: 11pt; margin-bottom: 1.5mm; color: #0b1220; }
+  section.blk h3 .num {
+    display: inline-flex; width: 6.4mm; height: 6.4mm; border-radius: 999px; background: #116b5b; color: #fff;
+    align-items: center; justify-content: center; font-size: 8.4pt; font-weight: 800; margin-right: 2mm; vertical-align: 1px;
+  }
+  p { margin: 0 0 1.8mm; }
+  p:last-child { margin-bottom: 0; }
+  ul, ol { margin: 0 0 1.4mm; padding-left: 5mm; }
+  li { margin-bottom: 0.7mm; }
+  .card { background: #fff; border: 1px solid #e2e8f0; border-radius: 3.4mm; padding: 3.4mm 4mm; }
+  .card.tint { background: #eefbf7; border-color: #adebda; }
+  .card.dark { background: #0b1220; color: #e2e8f0; border-color: #0b1220; }
+  .card h4 { margin: 0 0 1.6mm; font-size: 9.6pt; }
+  .card.dark h4 { color: #fff; }
+  .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 3.6mm; }
+  .grid3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 3.6mm; }
+  .quote {
+    font-size: 10.2pt; line-height: 1.46; color: #0b1220; border-left: 3px solid #12866f;
+    padding: 1mm 0 1mm 4mm; margin: 0 0 2mm; font-weight: 500;
+  }
+  table { width: 100%; border-collapse: collapse; background: #fff; border: 1px solid #e2e8f0; border-radius: 3.4mm; overflow: hidden; }
+  th { text-align: left; font-size: 7.3pt; font-weight: 800; text-transform: uppercase; letter-spacing: 0.08em; color: #556274; background: #f1f5f9; padding: 1.7mm 2.6mm; }
+  td { font-size: 8.2pt; padding: 1.8mm 2.6mm; border-top: 1px solid #eef2f6; vertical-align: top; line-height: 1.36; }
+  td b { color: #0b1220; }
+  .pill { display: inline-block; font-size: 7.4pt; font-weight: 800; border-radius: 999px; padding: 0.7mm 2.4mm; background: #eefbf7; color: #116b5b; border: 1px solid #adebda; margin-right: 1.4mm; }
+  .pill.warn { background: #fff7e6; color: #92400e; border-color: #fde68a; }
+  .pill.dark { background: #0b1220; color: #fff; border-color: #0b1220; }
+  .num-list { counter-reset: n; list-style: none; padding: 0; margin: 0; }
+  .num-list li { counter-increment: n; position: relative; padding-left: 6.2mm; margin-bottom: 1.1mm; font-size: 8.7pt; }
+  .num-list li::before {
+    content: counter(n); position: absolute; left: 0; top: 0.2mm; width: 4.4mm; height: 4.4mm; border-radius: 999px;
+    background: #12866f; color: #fff; font-size: 7.4pt; font-weight: 800; display: inline-flex; align-items: center; justify-content: center;
+  }
+  .kbd { font-family: "SF Mono", Menlo, Consolas, monospace; font-size: 8pt; background: #f1f5f9; border: 1px solid #e2e8f0; border-radius: 1.4mm; padding: 0.3mm 1.4mm; }
+  pre { margin: 1.2mm 0 0; background: #0b1220; color: #d5f5ec; border-radius: 2.4mm; padding: 2.4mm 3.2mm; font-family: "SF Mono", Menlo, Consolas, monospace; font-size: 7.1pt; line-height: 1.4; white-space: pre-wrap; }
+  .fine { font-size: 7.6pt; color: #556274; line-height: 1.4; }
+  .toc li { margin-bottom: 1.5mm; font-size: 9.4pt; }
+  .toc b { display: inline-block; width: 6mm; color: #116b5b; }
+  .divider { height: 1px; background: #e2e8f0; margin: 4mm 0; }
+  .check li { list-style: none; position: relative; padding-left: 5mm; }
+  .check { padding-left: 0; }
+  .check li::before { content: "☐"; position: absolute; left: 0; color: #12866f; font-weight: 800; }
+</style>
+</head>
+<body>
+
+<!-- ================= PAGE 1 · COVER ================= -->
+<section class="page">
+  <header style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14mm;">
+    <div class="logo">
+      <span class="mark"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h4l2-6 4 12 2-6h4"/></svg></span>
+      ClinicDesk
+    </div>
+    <span class="pill dark">Internal · Sales team</span>
+  </header>
+
+  <p class="eyebrow">Sales playbook</p>
+  <h1 style="font-size:33pt;line-height:1.05;font-weight:800;margin:3mm 0 4mm;max-width:165mm;">How to sell ClinicDesk to a small clinic.</h1>
+  <p style="font-size:11.2pt;color:#29323f;max-width:165mm;margin-bottom:9mm;">A practical guide for salespeople: who to talk to, what to say, how to run the 15-minute demo, how to price it, how to answer objections, and how to hand over a new clinic.</p>
+
+  <div class="card" style="margin-bottom:7mm;">
+    <h4 style="font-size:10.6pt;margin-bottom:3mm;">What's in the kit</h4>
+    <table style="border:0;">
+      <tr>
+        <td style="width:34%;border-top:0;padding-left:0;"><b>ClinicDesk-Brochure.pdf</b></td>
+        <td style="border-top:0;">Client-facing. Send on WhatsApp / email before or after a call. Pitch, features, screenshots, pricing, FAQ.</td>
+      </tr>
+      <tr>
+        <td style="padding-left:0;"><b>ClinicDesk-Demo-Walkthrough.mp4</b></td>
+        <td>~2-minute narrated walkthrough of the real product. Send to a prospect who has not booked a call yet.</td>
+      </tr>
+      <tr>
+        <td style="padding-left:0;"><b>ClinicDesk-Sales-Playbook.pdf</b></td>
+        <td>This document. Internal only — do not send to clients.</td>
+      </tr>
+      <tr>
+        <td style="padding-left:0;"><b>docs/DEMO-SCRIPT.md</b></td>
+        <td>Line-by-line script for the live 10–12 minute demo.</td>
+      </tr>
+      <tr>
+        <td style="padding-left:0;"><b>docs/SALES-KIT.md</b></td>
+        <td>Pricing table, onboarding checklist, per-salesperson demo account setup, security rules.</td>
+      </tr>
+    </table>
+  </div>
+
+  <div class="grid2">
+    <div class="card tint">
+      <h4>Live product</h4>
+      <p style="font-size:9.4pt;margin-bottom:1.4mm;"><b>https://clinic-desk-web.vercel.app</b></p>
+      <p style="font-size:8.8pt;color:#29323f;margin:0;">The root URL is a public landing page (features, pricing, FAQ, free-trial signup). Share it freely — it needs no login.</p>
+    </div>
+    <div class="card">
+      <h4>Contents</h4>
+      <ol class="toc" style="padding-left:4.5mm;margin:0;">
+        <li>Who to sell to &amp; why clinics buy</li>
+        <li>The pitch &amp; discovery questions</li>
+        <li>The 15-minute live demo</li>
+        <li>Pricing &amp; quoting</li>
+        <li>Objection handling</li>
+        <li>Closing, trial handoff &amp; templates</li>
+        <li>Demo account, reset &amp; rules</li>
+      </ol>
+    </div>
+  </div>
+
+  <div class="card dark" style="margin-top:6mm;">
+    <h4>The one rule</h4>
+    <p style="margin:0;font-size:10pt;color:#e2e8f0;">Sell what is live today, and say plainly what is not. Clinics trust salespeople who say “sending is simulated until we connect your WhatsApp provider” more than ones who over-promise. Every claim you need is on the next pages.</p>
+  </div>
+
+  <footer><span><b>ClinicDesk</b> · Sales playbook (internal)</span><span>Page 1 of 6</span></footer>
+</section>
+
+<!-- ================= PAGE 2 · WHO / WHY / DISCOVERY ================= -->
+<section class="page">
+  <div class="page-head"><span class="sect">01 · Before the call</span><span style="font-size:8pt;font-weight:700;color:#556274;">ClinicDesk Sales Playbook</span></div>
+  <h2>Who to sell to, and why they buy.</h2>
+  <p class="sub">You are not competing with hospital software. You are replacing a paper appointment diary, a billing book and WhatsApp reminders typed by hand.</p>
+
+  <section class="blk">
+    <h3><span class="num">1</span>Best-fit clinic</h3>
+    <div class="grid2">
+      <div class="card">
+        <h4 style="color:#116b5b;">Strong fit</h4>
+        <ul style="margin:0;">
+          <li>Single-doctor to 5-staff clinics</li>
+          <li>General OPD, physiotherapy, dental, dermatology, paediatrics, diagnostics</li>
+          <li>Runs on a paper appointment diary + billing book or Excel</li>
+          <li>Front desk takes bookings on phone / WhatsApp</li>
+          <li>Owner-doctor is involved in the decision</li>
+        </ul>
+      </div>
+      <div class="card">
+        <h4 style="color:#92400e;">Not a fit yet (be honest)</h4>
+        <ul style="margin:0;">
+          <li>Multi-speciality hospitals with billing / insurance departments</li>
+          <li>Clinics needing lab, inventory or insurance claims on day one</li>
+          <li>Anyone demanding live WhatsApp sending, online payments or iOS before signing up</li>
+          <li>Clinics that only want legal/compliance certification</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <section class="blk">
+    <h3><span class="num">2</span>Why clinics buy — pain to outcome</h3>
+    <table>
+      <tr><th style="width:37%;">What they say today</th><th style="width:34%;">What ClinicDesk does</th><th>What they get</th></tr>
+      <tr><td>“Reception writes appointments in a diary; double bookings happen.”</td><td>Day queue with confirm / check-in and clash blocking</td><td>A calm, ordered day; fewer no-shows</td></tr>
+      <tr><td>“Prescriptions and case notes are on loose paper.”</td><td>Visit notes + printable prescription on clinic letterhead</td><td>One history per patient; a professional printout</td></tr>
+      <tr><td>“Dues are remembered in the head or on a slip.”</td><td>Invoices with part payments, dues and GSTIN print</td><td>Nobody forgets who owes what</td></tr>
+      <tr><td>“At night we add up cash and UPI by hand.”</td><td>Reports: collections today/month by mode, billed, outstanding</td><td>End-of-day numbers in one screen</td></tr>
+      <tr><td>“We call each patient to remind them.”</td><td>Reminder queue created automatically on booking</td><td>Less phone time; reminder ready at go-live</td></tr>
+      <tr><td>“We want the doctor to see patients on a phone.”</td><td>Android app with the same login and data</td><td>Front desk on web, doctor on Android</td></tr>
+    </table>
+  </section>
+
+  <section class="blk">
+    <h3><span class="num">3</span>Discovery questions (ask 4–5, then listen)</h3>
+    <ul class="check" style="font-size:9.1pt;">
+      <li>How do you book appointments today — diary, Excel or phone? Who handles it?</li>
+      <li>How many patients does the clinic see on a busy day? How many staff work at the front desk?</li>
+      <li>What happens today when a patient needs a follow-up reminder?</li>
+      <li>How do you track dues when a patient pays only part of the bill?</li>
+      <li>How do you know at the end of the day how much came in by cash, UPI and card?</li>
+      <li>Do you print prescriptions or invoices today? Is GSTIN printed on your bills?</li>
+      <li>Who else in the clinic would use it — the doctor, receptionist, both?</li>
+      <li>If you could fix one thing about the front desk this month, what would it be?</li>
+    </ul>
+    <p class="fine" style="margin-top:1mm;">Use their words in the demo: if they said “dues on a slip”, open the partial invoice INV-00002 and show the due and payment history first.</p>
+  </section>
+
+  <footer><span><b>ClinicDesk</b> · Sales playbook (internal)</span><span>Page 2 of 6</span></footer>
+</section>
+
+<!-- ================= PAGE 3 · PITCH + DEMO ================= -->
+<section class="page">
+  <div class="page-head"><span class="sect">02 · The pitch &amp; the demo</span><span style="font-size:8pt;font-weight:700;color:#556274;">ClinicDesk Sales Playbook</span></div>
+  <h2>The pitch, and the 15-minute demo.</h2>
+  <p class="sub">Short pitch, then show. The product demos better than it explains.</p>
+
+  <section class="blk">
+    <h3><span class="num">4</span>The 30-second pitch (say this first)</h3>
+    <div class="card tint">
+      <p class="quote" style="margin-bottom:0;">“ClinicDesk is the front desk for a small clinic — patients, appointments, visit notes with prescriptions, billing with dues, and reminders. One calm screen for reception and the doctor, on web and Android. No training needed.”</p>
+    </div>
+    <p class="fine" style="margin-top:1.6mm;">If they only have 10 seconds: <b>“It replaces your appointment diary, billing book and reminder calls with one screen.”</b></p>
+  </section>
+
+  <section class="blk">
+    <h3><span class="num">5</span>Before the call (2 minutes)</h3>
+    <div class="grid2">
+      <div class="card">
+        <h4>Checklist</h4>
+        <ul class="check" style="margin:0;">
+          <li>Open <b>clinic-desk-web.vercel.app/api/keepalive</b> — expect <span class="kbd">{"ok":true,...}</span>. If not, restore the Supabase project.</li>
+          <li>Reset your demo data so counters and the day queue are clean (page 6).</li>
+          <li>Sign in with <b>your own</b> demo account; Today should show 5 appointments.</li>
+          <li>Keep a second tab on the landing page for pricing &amp; FAQ.</li>
+          <li>Have the brochure PDF ready to share after the call.</li>
+        </ul>
+      </div>
+      <div class="card">
+        <h4>Setup check</h4>
+        <ul class="check" style="margin:0;">
+          <li>Share the <b>browser window only</b> (not the whole desktop).</li>
+          <li>Close email, chat and password managers.</li>
+          <li>Zoom the browser to 100–110% so the front desk UI is readable.</li>
+          <li>Never type or show a password while sharing.</li>
+          <li>Use <b>your own</b> demo account — never the owner login.</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <section class="blk">
+    <h3><span class="num">6</span>Demo flow (~15 minutes)</h3>
+    <table>
+      <tr><th style="width:7%;">Min</th><th style="width:21%;">Where</th><th>Do this &amp; say this</th></tr>
+      <tr><td><b>1</b></td><td><b>Dashboard</b></td><td>Point at the four numbers: Patients, Today, Collected today, Outstanding. <i>“This is what the owner opens every morning.”</i></td></tr>
+      <tr><td><b>3</b></td><td><b>Patients</b></td><td>Open <b>Ravi Kumar</b>. Show Appointments · Visits · Invoices and the stat strip. <i>“Search by name or phone; full history in one place.”</i></td></tr>
+      <tr><td><b>6</b></td><td><b>Appointments</b></td><td>Confirm Meena Iyer, check in a booked patient. Book a slot; an overlap is blocked. <i>“A reminder is queued the moment you book.”</i> Show the <b>Visit</b> shortcut.</td></tr>
+      <tr><td><b>9</b></td><td><b>Visit + prescription</b></td><td>Open a visit (or Patient → Visits → Record visit). Show complaint, diagnosis, advice, follow-up, 2 medicines → <b>Print prescription</b>. <i>“A printable prescription in seconds.”</i></td></tr>
+      <tr><td><b>12</b></td><td><b>Billing</b></td><td>Open <b>INV-00002</b> (Meena Iyer, partial). Show line items, tax, paid, due, history. Record the balance (UPI + reference) → flips to <b>Paid</b>. Then <b>Print / PDF</b>. <i>“GSTIN comes from Settings.”</i></td></tr>
+      <tr><td><b>13</b></td><td><b>Reminders</b></td><td>Show the outbox; click <b>Send due reminders</b> → flips to Sent. Be honest: <i>“Sending is simulated in demo mode today; the same queue connects to WhatsApp / SMS at go-live.”</i></td></tr>
+      <tr><td><b>14</b></td><td><b>Reports</b></td><td>Collections today / this month, by mode bars, billed, outstanding dues, recent payments. <i>“End of day: how much came in, by mode, and who still owes you.”</i></td></tr>
+      <tr><td><b>15</b></td><td><b>Settings + staff</b></td><td>Clinic name, GSTIN, address, invoice prefix, tax %, reminder lead time. Add staff by email as Doctor or Receptionist; change role, disable, remove. <i>“Only the owner can change settings or staff.”</i></td></tr>
+    </table>
+    <p class="fine" style="margin-top:1.4mm;"><b>Android (only if asked):</b> same login → Patients, Appointments (queue, status, booking with reminder), Billing (invoices, record payment). <b>Do not</b> claim live WhatsApp sending, online payments, iOS, Play Store, data import, lab, inventory or insurance.</p>
+  </section>
+
+  <footer><span><b>ClinicDesk</b> · Sales playbook (internal)</span><span>Page 3 of 6</span></footer>
+</section>
+
+<!-- ================= PAGE 4 · PRICING + OBJECTIONS ================= -->
+<section class="page">
+  <div class="page-head"><span class="sect">03 · Price &amp; objections</span><span style="font-size:8pt;font-weight:700;color:#556274;">ClinicDesk Sales Playbook</span></div>
+  <h2>Pricing, and how to answer objections.</h2>
+  <p class="sub">Quote from the list price. If a clinic needs something outside the table, take it to the owner before promising anything.</p>
+
+  <section class="blk">
+    <h3><span class="num">7</span>Pricing &amp; quoting</h3>
+    <table>
+      <tr><th>Plan</th><th>Price</th><th>For</th><th>What's included</th></tr>
+      <tr><td><b>Solo</b></td><td><b>₹599</b> / clinic / month</td><td>Single-doctor clinic, 1 doctor + 1 front desk</td><td>Patients, appointments, visits, invoices, dues, reports, web + Android</td></tr>
+      <tr><td><b>Clinic</b> <span class="pill">Popular</span></td><td><b>₹1,199</b> / clinic / month</td><td>Growing clinic, up to 5 staff accounts</td><td>Everything in Solo + roles for doctor &amp; receptionist, printable prescriptions &amp; GST invoices, reminder queue (live WhatsApp/SMS add-on)</td></tr>
+      <tr><td><b>Multi-clinic</b></td><td><b>Custom</b> — talk to us</td><td>Multiple branches</td><td>Unlimited staff, priority onboarding &amp; training, data import assistance, annual billing</td></tr>
+    </table>
+    <div class="grid2" style="margin-top:3.6mm;">
+      <div class="card">
+        <h4>Terms to quote</h4>
+        <ul style="margin:0;font-size:8.4pt;">
+          <li><b>14 days free trial</b>, no card; annual prepay = 2 months free.</li>
+          <li>Prices are per clinic per month and <b>exclude applicable taxes</b> (add GST).</li>
+          <li>Trial starts from the landing page (<b>Start free trial</b>).</li>
+        </ul>
+      </div>
+      <div class="card">
+        <h4>How to collect</h4>
+        <ul style="margin:0;font-size:8.4pt;">
+          <li>Until a billing portal exists, collect by <b>UPI or bank transfer</b> and send a receipt manually.</li>
+          <li>Share payment details <b>1-to-1 only</b> — never in a group or the brochure.</li>
+          <li>Log every payment and renewal date in your tracker.</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <section class="blk">
+    <h3><span class="num">8</span>Objection handling</h3>
+    <table>
+      <tr><th style="width:29%;">They say</th><th>You say</th></tr>
+      <tr><td><b>“It's expensive.”</b></td><td>“It's ₹599 a month for a solo clinic — less than a day's chai and phone recharge. If it saves one hour of front-desk time a week or prevents one forgotten due, it pays for itself — and the first 14 days are free.”</td></tr>
+      <tr><td><b>“We manage fine with a diary and Excel.”</b></td><td>“Most clinics do — until the diary has two patients at 10:00 and the dues are on separate slips. Let me show you the day queue and the partial-payment invoice; if it feels like extra work, don't buy.”</td></tr>
+      <tr><td><b>“My receptionist is not tech-savvy.”</b></td><td>“If they can use WhatsApp, they can use this. Booking is pick patient, pick time, save. The demo is 15 minutes and the free trial is the real practice.”</td></tr>
+      <tr><td><b>“Is patient data safe?”</b></td><td>“Yes — every record is tagged with your clinic ID and row-level security stops any clinic from reading another clinic's rows. Only the owner can change settings or staff. It's not a compliance certification, though — keep your own consent wording.”</td></tr>
+      <tr><td><b>“Do reminders actually send on WhatsApp?”</b></td><td>“The queue, message text and schedule are real and created on booking. Sending is simulated in the demo today; at go-live we connect a WhatsApp Business or SMS provider to that same queue. I won't claim it's sending until it is.”</td></tr>
+      <tr><td><b>“We have no internet sometimes.”</b></td><td>“The web app needs a connection, like any online tool. The Android app covers patients, appointments and billing on the doctor's phone. There is no offline mode yet.”</td></tr>
+      <tr><td><b>“Other software has lab, inventory, insurance.”</b></td><td>“If you need lab, inventory or insurance on day one, we're not the right fit yet. ClinicDesk focuses on the front desk, visits, billing and reminders — what a small OPD uses every day.”</td></tr>
+      <tr><td><b>“Can you import our old data?”</b></td><td>“Not automatically today — patients are added manually, or we assist on a Multi-clinic plan. Most clinics start with the patients they'll see this week.”</td></tr>
+      <tr><td><b>“Does it handle GST?”</b></td><td>“Yes. Add your GSTIN, address and default tax rate in Settings. Invoices split tax and print on a clean A4 layout with your GSTIN.”</td></tr>
+    </table>
+  </section>
+
+  <footer><span><b>ClinicDesk</b> · Sales playbook (internal)</span><span>Page 4 of 6</span></footer>
+</section>
+
+<!-- ================= PAGE 5 · CLOSING + TEMPLATES ================= -->
+<section class="page">
+  <div class="page-head"><span class="sect">04 · Closing &amp; follow-up</span><span style="font-size:8pt;font-weight:700;color:#556274;">ClinicDesk Sales Playbook</span></div>
+  <h2>Close on the trial, then hand over cleanly.</h2>
+  <p class="sub">The close is never “sign here” — it is “create your account now and I'll help you set up your clinic in 10 minutes.”</p>
+
+  <section class="blk">
+    <h3><span class="num">9</span>Closing the call</h3>
+    <div class="card tint">
+      <p class="quote" style="margin-bottom:1.6mm;">“You can start right now — open the landing page, choose <b>Start free trial</b> and create your account. I'll stay on the call while you set up Settings, and we'll book your first real appointment together. If it doesn't fit, you stop after the trial and you've paid nothing.”</p>
+      <p style="margin:0;font-size:8.8pt;color:#29323f;">Trial walkthrough: <b>Account</b> (sign up from the landing page → confirm email if asked) → <b>Settings</b> (clinic name, phone, address, GSTIN, invoice prefix, default tax, reminder lead time) → <b>Staff</b> (each colleague creates an account; the owner adds their email and picks Doctor or Receptionist) → <b>First data</b> (add a patient, book a slot, record a visit, raise an invoice, one test print).</p>
+    </div>
+  </section>
+
+  <section class="blk">
+    <h3><span class="num">10</span>Trial follow-up cadence</h3>
+    <table>
+      <tr><th style="width:14%;">When</th><th style="width:28%;">Goal</th><th>Do this</th></tr>
+      <tr><td><b>Day 0</b></td><td>First value</td><td>Within 1 hour: send brochure + walkthrough video. Next day: ask if they added 3 patients and booked a slot. Offer a 10-minute screen-share to finish setup.</td></tr>
+      <tr><td><b>Day 1</b></td><td>First booking</td><td>Check in: “Did the first appointment get booked?” Help add staff if stuck.</td></tr>
+      <tr><td><b>Day 3</b></td><td>Habit</td><td>Ask: “Has the front desk used it for a full day yet?” Show the Reports screen and how to print an invoice.</td></tr>
+      <tr><td><b>Day 7</b></td><td>Decision talk</td><td>Share one real win (e.g. a due collected). Ask which plan fits: Solo or Clinic. Share payment details 1-to-1.</td></tr>
+      <tr><td><b>Day 13</b></td><td>Close</td><td>“Trial ends tomorrow — want me to activate Solo / Clinic for your clinic?” If not now, agree a real follow-up date.</td></tr>
+    </table>
+  </section>
+
+  <section class="blk">
+    <h3><span class="num">11</span>Templates you can send</h3>
+    <div class="grid2">
+      <div class="card">
+        <h4><span class="pill">WhatsApp</span> First touch (after intro call)</h4>
+        <p style="font-size:8.1pt;margin:0;line-height:1.4;">Hello Dr. ______, thank you for the time today. As discussed, ClinicDesk keeps your clinic's patients, appointments, prescriptions, billing and dues in one screen — on web and Android. Here is a 2-minute walkthrough <i>[video]</i> and a 4-page brochure <i>[brochure]</i>. You can start a free trial (no card) at https://clinic-desk-web.vercel.app. Shall I book 10 minutes to help you set up your clinic and first patients?</p>
+      </div>
+      <div class="card">
+        <h4><span class="pill">WhatsApp</span> After the live demo</h4>
+        <p style="font-size:8.1pt;margin:0;line-height:1.4;">Hello Dr. ______, thanks again for the demo. Quick recap: appointments + reminder queue · visit notes with printable prescription · GST-ready invoices with part payments &amp; dues · daily collection reports. Your free trial is ready at https://clinic-desk-web.vercel.app (Start free trial). One honest note: WhatsApp reminders are queued today; sending goes live once we connect your provider. Shall I help add your staff and first patients tomorrow at 11 am?</p>
+      </div>
+      <div class="card">
+        <h4><span class="pill">WhatsApp</span> Day 3 check-in</h4>
+        <p style="font-size:8.1pt;margin:0;line-height:1.4;">Hello Dr. ______, how is the trial going? Quick tip for today: record one visit with 2 medicines and tap <b>Print prescription</b> — it comes out on your clinic letterhead. If the front desk is stuck on anything, tell me and I'll jump on a 10-minute call.</p>
+      </div>
+      <div class="card">
+        <h4><span class="pill">Email</span> Day 7 plan decision</h4>
+        <p style="font-size:8.1pt;margin:0;line-height:1.4;"><b>Subject:</b> Your ClinicDesk trial — which plan fits?<br>Hello Dr. ______, you're a week into your free trial. If the front desk is using it comfortably, <b>Solo (₹599/clinic/month)</b> covers 1 doctor + 1 front desk, and <b>Clinic (₹1,199/clinic/month)</b> adds up to 5 staff accounts with roles. Prices exclude applicable taxes; annual prepay gives 2 months free. Reply with the plan you'd like and I'll share payment details and activate it.<br>Regards, ______ · ClinicDesk</p>
+      </div>
+    </div>
+    <p class="fine" style="margin-top:1.4mm;">Keep every message short and specific. Never include the demo login, your password, the Supabase secret key or a client's password in a message.</p>
+  </section>
+
+  <footer><span><b>ClinicDesk</b> · Sales playbook (internal)</span><span>Page 5 of 6</span></footer>
+</section>
+
+<!-- ================= PAGE 6 · DEMO ACCOUNT + ROUTINE + RULES ================= -->
+<section class="page">
+  <div class="page-head"><span class="sect">05 · Demo account &amp; rules</span><span style="font-size:8pt;font-weight:700;color:#556274;">ClinicDesk Sales Playbook</span></div>
+  <h2>Your demo account, routines and rules.</h2>
+  <p class="sub">Never share the owner login or the main demo account. Every salesperson uses their own account and their own seeded demo clinic.</p>
+
+  <section class="blk">
+    <h3><span class="num">12</span>Getting your own demo clinic</h3>
+    <div class="card" style="margin-bottom:3mm;">
+      <ol class="num-list" style="margin-bottom:1.4mm;">
+        <li>Open https://clinic-desk-web.vercel.app → <b>Start free trial</b> → create an account with your own email and a password.</li>
+        <li>Sign in and create the clinic (any name — the reset script replaces it).</li>
+        <li>Ask the team to seed a clean demo clinic into your account. Run from the owner's terminal — the secret key stays on the owner's machine and is never shared in chat:</li>
+      </ol>
+      <div class="grid2">
+        <pre style="margin:0;">macOS / Linux
+  cd path/to/clinic-desk
+  SUPABASE_SECRET_KEY=sb_secret_...
+  DEMO_EMAIL=you@example.com \
+    node scripts/reset-demo.mjs --apply</pre>
+        <pre style="margin:0;">Windows (PowerShell)
+  cd path\to\clinic-desk
+  $env:SUPABASE_SECRET_KEY = "sb_secret_..."
+  $env:DEMO_EMAIL = "you@example.com"
+  node scripts\reset-demo.mjs --apply</pre>
+      </div>
+      <p class="fine" style="margin-top:1.6mm;">Without <b>--apply</b> the script only prints a dry run. With it, it deletes every clinic owned by <b>DEMO_EMAIL</b> and recreates “Asha Family Clinic”: 6 patients, 5 appointments on the demo day, 3 invoices, 3 visits, 5 reminders. Destructive — only ever against a dedicated demo account, never a real clinic.</p>
+    </div>
+    <div class="grid2" style="margin-top:3.4mm;">
+      <div class="card">
+        <h4>Before every demo (2 min)</h4>
+        <ol style="margin:0;padding-left:4.5mm;font-size:8.4pt;">
+          <li>Open <b>/api/keepalive</b> — expect <span class="kbd">{"ok":true,...}</span>.</li>
+          <li>Reset your demo data (command above, your own DEMO_EMAIL).</li>
+          <li>Sign in; Today should show 5 appointments.</li>
+          <li>Keep the landing page open in a second tab for pricing &amp; FAQ.</li>
+        </ol>
+      </div>
+      <div class="card">
+        <h4>After every demo</h4>
+        <ol style="margin:0;padding-left:4.5mm;font-size:8.4pt;">
+          <li>Reset your demo data again so the next demo starts clean.</li>
+          <li>Send the brochure + walkthrough video + landing page link.</li>
+          <li>Log the outcome and next action in your tracker (same day).</li>
+          <li>If the clinic signs up: hand over using <b>docs/SALES-KIT.md</b>.</li>
+        </ol>
+      </div>
+    </div>
+  </section>
+
+  <section class="blk">
+    <h3><span class="num">13</span>Daily routine &amp; pipeline tracker</h3>
+    <div class="grid2">
+      <div class="card">
+        <h4>Suggested daily blocks</h4>
+        <ul style="margin:0;font-size:8.4pt;">
+          <li><b>Morning:</b> 10 new clinic calls / WhatsApp outreach before lunch hours.</li>
+          <li><b>Mid-day:</b> 1–2 live demos (book around the doctor's lean hours).</li>
+          <li><b>Evening:</b> follow-ups by day (Day 1 / 3 / 7 / 13), send brochures, update tracker.</li>
+          <li><b>End of week:</b> review demos done, trials started, clinics activated.</li>
+        </ul>
+      </div>
+      <div class="card">
+        <h4>Tracker columns to keep</h4>
+        <p style="font-size:8.4pt;margin:0;">Clinic &amp; owner · phone / email · source · <b>stage</b> (Lead → Contacted → Demo done → Trial → Paid / Lost) · plan quoted · next action · next action date · notes.<br>Stages that matter most: <b>Demo done → Trial started</b> and <b>Trial → Paid</b>.</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="blk">
+    <h3><span class="num">14</span>Rules — security &amp; honesty</h3>
+    <div class="grid2">
+      <div class="card tint">
+        <h4>Security</h4>
+        <ul style="margin:0;font-size:8.2pt;">
+          <li>Never share the owner login, the main demo account or another salesperson's account.</li>
+          <li>Never put the Supabase secret key, database password or any password in a doc, ticket, chat, group or email.</li>
+          <li>Never type a password on a shared screen. The landing page, publishable key and project URL are public; secrets are not.</li>
+          <li>The reset script is destructive: only your own demo account. Don't paste real patient details into chats or trackers.</li>
+        </ul>
+      </div>
+      <div class="card">
+        <h4>Honesty — say this, not that</h4>
+        <ul style="margin:0;font-size:8.2pt;">
+          <li><b>Say:</b> reminder queue, text and schedule are live; <b>not:</b> “WhatsApp messages are already going out”.</li>
+          <li><b>Say:</b> web covers everything, Android covers patients, appointments &amp; billing; <b>not:</b> “full Android app”.</li>
+          <li><b>Say:</b> data isolated per clinic with row-level security; <b>not:</b> “DPDP certified / compliant”.</li>
+          <li><b>Say:</b> payments recorded (cash/UPI/card) today; <b>not:</b> “online payment links” or “automated data import”.</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <footer><span><b>ClinicDesk</b> · Sales playbook (internal)</span><span>Page 6 of 6</span></footer>
+</section>
+
+</body>
+</html>

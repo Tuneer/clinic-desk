@@ -19,7 +19,8 @@ clinic-desk/
 ├── docs/
 │   ├── SETUP-SUPABASE.md   ← start here
 │   ├── DEMO-SCRIPT.md      ← sales walkthrough
-│   └── SALES-KIT.md        ← pricing, demo logins, client onboarding
+│   ├── SALES-KIT.md        ← pricing, demo logins, client onboarding
+│   └── sales/              ← brochure PDF, sales playbook PDF, narrated walkthrough video (+ src/)
 └── README.md
 ```
 
